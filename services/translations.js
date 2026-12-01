@@ -258,6 +258,10 @@ var dict = {
         "No fan plugin is working": "Çalışan fan eklentisi yok",
         "Solwind shows the temperatures, but can't control the fans. No fan plugin is installed, or the installed one found no driver here or was built for another Solwind: see the Plugins page, then restart Solwind.": "Solwind sıcaklıkları gösterir ama fanları kontrol edemiyor. Fan eklentisi kurulu değil ya da kurulu olan burada sürücü bulamadı veya başka bir Solwind için derlendi: Eklentiler sayfasına bak, sonra Solwind'i yeniden başlat.",
         "An RGB keyboard on USB can work through the OpenRGB plugin, if OpenRGB sees it itself (openrgb --list-devices).": "USB'deki RGB klavye, OpenRGB'nin kendisi görüyorsa OpenRGB eklentisiyle çalışabilir (openrgb --list-devices).",
-        "Global": "Global"
+        "Global": "Global",
+        "Fan helper": "Fan yardımcısı",
+        "Installed for the fan helper (/etc/solwind/plugins): it comes first for the fans. To take it out: solwind helper remove %1": "Fan yardımcısı için kurulu (/etc/solwind/plugins): fanlar için önce o gelir. Kaldırmak için: solwind helper remove %1",
+        "Not used for the fans while the fan helper's %1 finds its fans (it comes first)": "Fan yardımcısının %1 eklentisi fanlarını bulduğu sürece fanlar için kullanılmaz (önce o gelir)",
+        "Not used": "Kullanılmıyor"
     }
 }

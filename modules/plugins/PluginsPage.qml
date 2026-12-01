@@ -89,6 +89,22 @@ PageBase {
         }
     }
 
+    // The fan helper's plugins (installed as root, solwind helper install): they come first for the fans
+    Group {
+        title: I18n.t("Fan helper")
+        visible: Plugins.helper.length > 0
+        Repeater {
+            model: Plugins.helper
+            InfoRow {
+                required property var modelData
+                visible: page.matches(modelData.id, modelData.description)
+                icon: "mode_fan"
+                label: modelData.id
+                sub: modelData.description + "\n" + I18n.t("Installed for the fan helper (/etc/solwind/plugins): it comes first for the fans. To take it out: solwind helper remove %1").arg(modelData.id)
+            }
+        }
+    }
+
     Group {
         title: I18n.t("Catalog")
         GroupItem {
@@ -134,6 +150,14 @@ PageBase {
                                 row.modelData.tested ? I18n.t("tested on: %1").arg(row.modelData.tested) : I18n.t("not tested yet")
                             ].filter(x => x !== "").join(" · ")
                         }
+                        StyledText {
+                            visible: (row.modelData.helperFirst ?? "") !== ""
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            font: Tokens.font.label.small
+                            color: Colours.primary
+                            text: I18n.t("Not used for the fans while the fan helper's %1 finds its fans (it comes first)").arg(row.modelData.helperFirst ?? "")
+                        }
                     }
                     ColumnLayout {
                         visible: row.st !== "none"
@@ -147,7 +171,8 @@ PageBase {
                         }
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
-                            text: !row.modelData.enabled ? I18n.t("Turned off") : row.st === "sdk" ? I18n.t("Not loaded") : I18n.t("Active")
+                            text: !row.modelData.enabled ? I18n.t("Turned off") : row.st === "sdk" ? I18n.t("Not loaded")
+                                : (row.modelData.helperFirst ?? "") !== "" ? I18n.t("Not used") : I18n.t("Active")
                             color: Colours.fgDim
                             font: Tokens.font.label.small
                         }
@@ -171,7 +196,7 @@ PageBase {
             }
         }
         GroupItem {
-            visible: Plugins.loaded && page.query !== "" && !Plugins.plugins.concat(Plugins.others).some(p => page.matches(p.id ?? p, p.description ?? ""))
+            visible: Plugins.loaded && page.query !== "" && !Plugins.plugins.concat(Plugins.others, Plugins.helper).some(p => page.matches(p.id ?? p, p.description ?? ""))
             StyledText { text: I18n.t("No plugin found"); color: Colours.fgDim; font: Tokens.font.body.medium }
         }
         Repeater {

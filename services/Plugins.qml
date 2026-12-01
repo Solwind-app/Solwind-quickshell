@@ -12,6 +12,9 @@ Singleton {
     readonly property string tool: Quickshell.env("SOLWIND_LIB") ? Quickshell.env("SOLWIND_LIB") + "/solwind-plugin" : ""
     property var plugins: []                 // [{ id, kind, description, tested, state, enabled, fits }] (solwind-plugin list --json)
     property var others: []                  // installed, not in the catalog
+    // The fan helper's plugins ([{ id, description }], /etc/solwind/plugins): solwindd asks them first for the fans, so
+    // a fan plugin of the catalog entry's helperFirst doesn't drive them while that one finds its fans
+    property var helper: []
     property bool loaded: false
     property string loadError: ""
     property string busyId: ""               // the plugin an action runs for
@@ -31,6 +34,7 @@ Singleton {
                 const d = JSON.parse(out)
                 root.plugins = d.plugins || []
                 root.others = d.others || []
+                root.helper = d.helper || []
                 root.loadError = code === 0 ? "" : (err || out).trim()
             } catch (e) {
                 root.loadError = (err || out).trim() || I18n.t("The plugin list couldn't be read")
