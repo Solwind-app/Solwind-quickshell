@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import QtQuick
+import Solwind
 import qs.utils
 
 // The Plugins page's side: Solwind's plugin catalog and installing plugins, through solwind-plugin (next to solwindd,
@@ -15,6 +16,13 @@ Singleton {
     // The fan helper's plugins ([{ id, description }], /etc/solwind/plugins): solwindd asks them first for the fans, so
     // a fan plugin of the catalog entry's helperFirst doesn't drive them while that one finds its fans
     property var helper: []
+    // What solwindd loaded when it started (D-Bus Plugins: [{ id, kind, file, format, used, ... }]): which one drives the
+    // fans and the keyboard light now. A plugin installed since then isn't in it until solwindd starts again.
+    readonly property var running: Solwind.connected === true && Solwind.daemon.Plugins ? Array.from(Solwind.daemon.Plugins) : []
+    readonly property string helperDir: "/etc/solwind/plugins/"
+    function viaHelper(p) { return p.format === "json" && String(p.file).indexOf(helperDir) === 0 }
+    // The running plugin of a catalog entry (the user's folder; the fan helper's plugin of the same id is another one)
+    function runningOf(id) { return running.find(p => p.id === id && !viaHelper(p)) }
     property bool loaded: false
     property string loadError: ""
     property string busyId: ""               // the plugin an action runs for
