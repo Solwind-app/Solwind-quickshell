@@ -29,7 +29,7 @@ ShellRoot {
             id: win
             title: "Solwind"
             visible: true
-            // Closing the window doesn't quit the app; it keeps running in the background (reopen with `solwind`)
+            // Closing the window doesn't quit the app; it keeps running in the background (reopen with `solwind-quickshell`)
             onClosed: root.shown = false
             implicitWidth: 1240
             implicitHeight: 760

@@ -4,8 +4,8 @@ import Quickshell
 import qs.services
 import qs.utils
 
-// "Problem?" section: creates the diagnostic report (scripts/report.sh, same as `solwind report`) and offers to open
-// it. The report is a text file in the home folder; nothing is sent anywhere.
+// "Problem?" section: creates the diagnostic report (Solwind's `solwind report`; the launcher gives its path,
+// SOLWIND_CLI) and offers to open it. The report is a text file in the home folder; nothing is sent anywhere.
 Group {
     id: g
     title: I18n.t("Problem?")
@@ -22,7 +22,7 @@ Group {
         enabled: !g.busy
         onClicked: {
             g.busy = true
-            cmd.go(["sh", Quickshell.shellPath("scripts/report.sh")], (code, out) => {
+            cmd.go([Quickshell.env("SOLWIND_CLI") || "solwind", "report"], (code, out) => {
                 g.busy = false
                 const m = out.match(/(\/\S*solwind-report-[0-9-]+\.txt)/)
                 g.file = m ? m[1] : ""

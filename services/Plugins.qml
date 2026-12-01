@@ -5,11 +5,11 @@ import qs.utils
 
 // The Plugins page's side: Solwind's plugin catalog and installing plugins, through solwind-plugin (next to solwindd,
 // SOLWIND_LIB), as the user - the same as `solwind plugin ...`. solwindd never downloads or builds anything; it loads
-// plugins when it starts, so after a change it has to be started again (restart()).
+// plugins when it starts, so after a change it has to be started again (restart()). The catalog is Solwind's own:
+// solwind-plugin finds it next to itself.
 Singleton {
     id: root
     readonly property string tool: Quickshell.env("SOLWIND_LIB") ? Quickshell.env("SOLWIND_LIB") + "/solwind-plugin" : ""
-    readonly property string catalog: Quickshell.shellPath("plugin-catalog.json")
     property var plugins: []                 // [{ id, kind, description, tested, state, enabled, fits }] (solwind-plugin list --json)
     property var others: []                  // installed, not in the catalog
     property bool loaded: false
@@ -21,11 +21,11 @@ Singleton {
     property bool changed: false             // something was installed or removed: solwindd has to start again
 
     function run(args, done) {
-        cmd.go(["env", "SOLWIND_LANG=" + I18n.lang, root.tool, "--catalog", root.catalog].concat(args), done)
+        cmd.go(["env", "SOLWIND_LANG=" + I18n.lang, root.tool].concat(args), done)
     }
     function refresh() {
-        if (!tool) { loaded = true; loadError = I18n.t("solwind-plugin isn't there (start Solwind with the solwind command)"); return }
-        lister.go(["env", "SOLWIND_LANG=" + I18n.lang, root.tool, "--catalog", root.catalog, "list", "--json"], (code, out, err) => {
+        if (!tool) { loaded = true; loadError = I18n.t("solwind-plugin isn't there (open the window with the solwind-quickshell command)"); return }
+        lister.go(["env", "SOLWIND_LANG=" + I18n.lang, root.tool, "list", "--json"], (code, out, err) => {
             root.loaded = true
             try {
                 const d = JSON.parse(out)

@@ -43,7 +43,7 @@ PageBase {
             visible: !Plugins.canRestart
             icon: "restart_alt"
             label: I18n.t("Restart Solwind to load them")
-            sub: I18n.t("In a terminal: solwind quit, then solwind")
+            sub: I18n.t("In a terminal: solwind restart")
         }
     }
 

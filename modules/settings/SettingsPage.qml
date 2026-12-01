@@ -63,7 +63,7 @@ PageBase {
         ButtonRow {
             icon: "power_settings_new"
             label: Nbfc.hasService || Nbfc.noPlugin ? I18n.t("Quit (fans go back to NBFC)") : I18n.t("Quit (fans go back to automatic)")
-            sub: I18n.t("Closing the window keeps Solwind's background service running (it drives the fans). To open the window again: the app menu or solwind")
+            sub: I18n.t("Closing the window keeps Solwind's background service running (it drives the fans). To open the window again: the app menu or solwind-quickshell")
             trailing: ""
             onClicked: Nbfc.releaseAndQuit()
         }
