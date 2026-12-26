@@ -11,8 +11,8 @@ import qs.utils
 Singleton {
     id: root
     readonly property string tool: Quickshell.env("SOLWIND_LIB") ? Quickshell.env("SOLWIND_LIB") + "/solwind-plugin" : ""
-    // [{ id, kind, description, tested, state, enabled, fits, needs: the Solwind it needs, "" if this one does }]
-    // (solwind-plugin list --json)
+    // [{ id, kind, description, tested, state, enabled, fits, needs: the Solwind it needs, "" if this one does,
+    // helper: it is the fan helper's }] (solwind-plugin list --json)
     property var plugins: []
     property string catalogNote: ""          // why the list may not be the newest ("" if it is)
     property var others: []                  // installed, not in the catalog
@@ -24,8 +24,8 @@ Singleton {
     readonly property var running: Solwind.daemon.Plugins
     readonly property string helperDir: "/etc/solwind/plugins/"
     function viaHelper(p) { return p.format === "json" && String(p.file).indexOf(helperDir) === 0 }
-    // The running plugin of a catalog entry (the user's folder; the fan helper's plugin of the same id is another one)
-    function runningOf(id) { return running.find(p => p.id === id && !viaHelper(p)) }
+    // The running plugin of a catalog entry (one of the same id in the other folder is another plugin)
+    function runningOf(p) { return running.find(r => r.id === p.id && viaHelper(r) === (p.helper === true)) }
     property bool loaded: false
     property string loadError: ""
     property string busyId: ""               // the plugin an action runs for
@@ -34,9 +34,6 @@ Singleton {
     property bool messageError: false
     property bool changed: false             // something was installed or removed: solwindd has to start again
 
-    function run(args, done) {
-        cmd.go(["env", "SOLWIND_LANG=" + I18n.lang, root.tool].concat(args), done)
-    }
     function refresh() {
         if (!tool) { loaded = true; loadError = I18n.t("solwind-plugin isn't there (open the window with the solwind-quickshell command)"); return }
         lister.go(["env", "SOLWIND_LANG=" + I18n.lang, root.tool, "list", "--json"], (code, out, err) => {
@@ -53,11 +50,11 @@ Singleton {
             }
         })
     }
-    function act(id, args) {
+    function act(id, command) {
         if (busy) return
         busyId = id
         message = ""
-        run(args, (code, out, err) => {
+        cmd.go(["env", "SOLWIND_LANG=" + I18n.lang].concat(command), (code, out, err) => {
             const lines = (out + err).trim().split("\n").filter(l => l.trim() !== "")
             root.messageError = code !== 0
             root.message = lines.slice(-12).join("\n")
@@ -66,9 +63,11 @@ Singleton {
             root.refresh()
         })
     }
-    function install(id) { act(id, ["install", id]) }
-    function remove(id) { act(id, ["remove", id]) }
-    function setEnabled(id, on) { act(id, [on ? "enable" : "disable", id]) }
+    // The fan helper's plugins are root's: the solwind command asks for the password (polkit)
+    function commandFor(p) { return p.helper === true ? [Quickshell.env("SOLWIND_CLI") || "solwind", "helper"] : [root.tool] }
+    function install(p) { act(p.id, commandFor(p).concat("install", p.id)) }
+    function remove(p) { act(p.id, commandFor(p).concat("remove", p.id)) }
+    function setEnabled(p, on) { act(p.id, [root.tool, on ? "enable" : "disable", p.id]) }
     // solwindd loads plugins when it starts: the service again, and this window back once it is up (both go: the
     // window app is part of the service). Run outside the service, so it isn't stopped with it.
     readonly property bool canRestart: Autostart.ours

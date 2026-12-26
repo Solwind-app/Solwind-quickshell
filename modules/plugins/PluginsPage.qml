@@ -173,7 +173,7 @@ PageBase {
         readonly property string st: modelData.state
         readonly property bool isInstalled: st !== "none"
         readonly property bool mine: Plugins.busyId === modelData.id
-        readonly property var live: isInstalled ? Plugins.runningOf(modelData.id) : undefined
+        readonly property var live: isInstalled ? Plugins.runningOf(modelData) : undefined
         readonly property string helperFirst: modelData.helperFirst ?? ""
         readonly property string needs: modelData.needs ?? ""
         // What it does now: in use | not used (loaded, nothing for it, or the fan helper's comes first) | off |
@@ -235,6 +235,12 @@ PageBase {
                     }
                     Chip {
                         compact: true
+                        visible: row.modelData.helper === true
+                        icon: "shield"
+                        text: I18n.t("Asks for your password")
+                    }
+                    Chip {
+                        compact: true
                         visible: row.needs !== ""
                         icon: "upgrade"
                         text: I18n.t("Needs Solwind %1").arg(row.needs)
@@ -272,12 +278,12 @@ PageBase {
                 Layout.alignment: Qt.AlignVCenter
                 spacing: Tokens.spacing.small
                 Toggle {
-                    visible: row.isInstalled
+                    visible: row.isInstalled && row.modelData.helper !== true
                     Layout.alignment: Qt.AlignHCenter
                     enabled: !Plugins.busy
                     controlled: true
                     checked: row.modelData.enabled
-                    onToggled: v => Plugins.setEnabled(row.modelData.id, v)
+                    onToggled: v => Plugins.setEnabled(row.modelData, v)
                 }
                 Btn {
                     visible: row.needs === "" && (row.st === "none" || row.st === "update" || row.st === "sdk" || row.st === "hand")
@@ -286,7 +292,7 @@ PageBase {
                     filled: row.st !== "none" || row.modelData.fits === "yes"
                     icon: row.st === "none" ? "download" : "update"
                     text: row.st === "none" ? I18n.t("Install") : I18n.t("Update")
-                    onClicked: Plugins.install(row.modelData.id)
+                    onClicked: Plugins.install(row.modelData)
                 }
                 Btn {
                     visible: row.isInstalled
@@ -294,7 +300,7 @@ PageBase {
                     enabled: !Plugins.busy
                     textOnly: true
                     text: I18n.t("Remove")
-                    onClicked: Plugins.remove(row.modelData.id)
+                    onClicked: Plugins.remove(row.modelData)
                 }
             }
         }
@@ -379,7 +385,7 @@ PageBase {
         InfoRow {
             icon: "info"
             label: I18n.t("Only the plugins you install are downloaded")
-            sub: I18n.t("Each comes from Solwind's catalog at a fixed version (a commit of the Solwind-plugins repository, checked by git), is built on this computer (its build steps run here, as you) and goes into your home folder. No password is needed.")
+            sub: I18n.t("Each comes from Solwind's catalog at a fixed version (a commit of the Solwind-plugins repository, checked by git), is built on this computer (its build steps run here, as you) and goes into your home folder. No password is needed, except for a fan plugin of the fan helper: that is only a text file, and root keeps it.")
         }
     }
 }
