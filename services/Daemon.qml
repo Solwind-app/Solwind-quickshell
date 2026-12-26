@@ -25,8 +25,10 @@ Singleton {
     // Calls a method; nothing waits for the answer. back (optional): called with { ok, value, values, error, errorName }.
     // A refusal without it is only logged: the state shows what happened.
     function send(object, method, args, back) {
-        if (oldModule) console.warn("[solwind] " + object + "." + method + ": " + versionText)
-        else if (back) Solwind.send(object, method, args ?? [], back)
+        if (oldModule) {
+            console.warn("[solwind] " + object + "." + method + ": " + versionText)
+            if (back) back({ ok: false, error: versionText, errorName: "" })
+        } else if (back) Solwind.send(object, method, args ?? [], back)
         else Solwind.send(object, method, args ?? [])
     }
     Connections {

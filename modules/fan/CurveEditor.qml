@@ -28,6 +28,8 @@ ColumnLayout {
     function sAt(y) { return (1 - y / plot.height) * 100 }
     function copy() { return points.map(q => ({ t: q.t, s: q.s })) }
 
+    // What this drag sent last ("" = nothing yet): the points shown may still be the ones before it
+    property string sent: ""
     function movePoint(i, t, s) {
         const p = points
         if (i < 0 || i >= p.length) return
@@ -35,7 +37,9 @@ ColumnLayout {
         const hi = i < p.length - 1 ? p[i + 1].t - 1 : tMax
         t = Math.max(lo, Math.min(hi, Math.round(t)))
         s = Math.max(0, Math.min(100, Math.round(s)))
-        if (t === p[i].t && s === p[i].s) return
+        const place = t + " " + s
+        if (place === (sent !== "" ? sent : p[i].t + " " + p[i].s)) return
+        sent = place
         const a = copy()
         a[i] = { t: t, s: s }
         edited(a)
@@ -172,7 +176,9 @@ ColumnLayout {
                         enabled: !ed.readOnly
                         preventStealing: true
                         cursorShape: Qt.PointingHandCursor
-                        onPressed: ed.selected = index
+                        onPressed: { ed.selected = index; ed.sent = "" }
+                        onReleased: ed.sent = ""
+                        onCanceled: ed.sent = ""
                         onPositionChanged: m => {
                             const p = mapToItem(plot, m.x, m.y)
                             ed.movePoint(index, ed.tAt(p.x), ed.sAt(p.y))
@@ -194,14 +200,14 @@ ColumnLayout {
         Layout.fillWidth: true
         label: I18n.t("Temperature"); unit: "°C"; from: ed.tMin; to: ed.tMax
         value: ed.sel.t
-        onMoved: v => ed.movePoint(ed.selIndex, v, ed.sel.s)
+        onMoved: v => { ed.sent = ""; ed.movePoint(ed.selIndex, v, ed.sel.s) }
     }
     Stepper {
         visible: !ed.readOnly
         Layout.fillWidth: true
         label: I18n.t("Fan speed"); unit: "%"; from: 0; to: 100
         value: ed.sel.s
-        onMoved: v => ed.movePoint(ed.selIndex, ed.sel.t, v)
+        onMoved: v => { ed.sent = ""; ed.movePoint(ed.selIndex, ed.sel.t, v) }
     }
     RowLayout {
         visible: !ed.readOnly
