@@ -6,12 +6,15 @@ import qs.utils
 
 // The Plugins page's side: Solwind's plugin catalog and installing plugins, through solwind-plugin (next to solwindd,
 // SOLWIND_LIB), as the user - the same as `solwind plugin ...`. solwindd never downloads or builds anything; it loads
-// plugins when it starts, so after a change it has to be started again (restart()). The catalog is Solwind's own:
-// solwind-plugin finds it next to itself.
+// plugins when it starts, so after a change it has to be started again (restart()). Which catalog is used (the one that
+// came with Solwind or a newer signed one) is solwind-plugin's too.
 Singleton {
     id: root
     readonly property string tool: Quickshell.env("SOLWIND_LIB") ? Quickshell.env("SOLWIND_LIB") + "/solwind-plugin" : ""
-    property var plugins: []                 // [{ id, kind, description, tested, state, enabled, fits }] (solwind-plugin list --json)
+    // [{ id, kind, description, tested, state, enabled, fits, needs: the Solwind it needs, "" if this one does }]
+    // (solwind-plugin list --json)
+    property var plugins: []
+    property string catalogNote: ""          // why the list may not be the newest ("" if it is)
     property var others: []                  // installed, not in the catalog
     // The fan helper's plugins ([{ id, description }], /etc/solwind/plugins): solwindd asks them first for the fans, so
     // a fan plugin of the catalog entry's helperFirst doesn't drive them while that one finds its fans
@@ -43,6 +46,7 @@ Singleton {
                 root.plugins = d.plugins || []
                 root.others = d.others || []
                 root.helper = d.helper || []
+                root.catalogNote = d.catalog?.note ?? ""
                 root.loadError = code === 0 ? "" : (err || out).trim()
             } catch (e) {
                 root.loadError = (err || out).trim() || I18n.t("The plugin list couldn't be read")

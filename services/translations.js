@@ -258,6 +258,8 @@ var dict = {
         "They don't fit this computer, or Solwind can't tell": "Bu bilgisayara uymuyorlar ya da Solwind bunu anlayamıyor",
         "Through the fan helper (%1): it comes first for the fans. To take it out: solwind helper remove %2": "Fan yardımcısıyla (%1): fanlar için önce o gelir. Kaldırmak için: solwind helper remove %2",
         "Update available": "Güncelleme var",
+        "Needs Solwind %1": "Solwind %1 gerekiyor",
+        "The plugin list may not be the newest": "Eklenti listesi en yenisi olmayabilir",
         "Tested": "Denendi",
         "Not tested yet": "Henüz denenmedi",
         "Fits here": "Bu bilgisayara uyuyor",

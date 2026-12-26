@@ -175,6 +175,7 @@ PageBase {
         readonly property bool mine: Plugins.busyId === modelData.id
         readonly property var live: isInstalled ? Plugins.runningOf(modelData.id) : undefined
         readonly property string helperFirst: modelData.helperFirst ?? ""
+        readonly property string needs: modelData.needs ?? ""
         // What it does now: in use | not used (loaded, nothing for it, or the fan helper's comes first) | off |
         // not loaded (solwindd hasn't loaded it: it starts again first, or it was built for another Solwind)
         readonly property string use: !isInstalled ? ""
@@ -234,6 +235,12 @@ PageBase {
                     }
                     Chip {
                         compact: true
+                        visible: row.needs !== ""
+                        icon: "upgrade"
+                        text: I18n.t("Needs Solwind %1").arg(row.needs)
+                    }
+                    Chip {
+                        compact: true
                         visible: row.modelData.fits === "yes" || row.modelData.fits === "no"
                         dot: row.modelData.fits === "yes" ? Colours.success : Colours.outlineStrong
                         text: row.modelData.fits === "yes" ? I18n.t("Fits here") : I18n.t("Doesn't fit here")
@@ -273,7 +280,7 @@ PageBase {
                     onToggled: v => Plugins.setEnabled(row.modelData.id, v)
                 }
                 Btn {
-                    visible: row.st === "none" || row.st === "update" || row.st === "sdk" || row.st === "hand"
+                    visible: row.needs === "" && (row.st === "none" || row.st === "update" || row.st === "sdk" || row.st === "hand")
                     Layout.alignment: Qt.AlignHCenter
                     enabled: !Plugins.busy
                     filled: row.st !== "none" || row.modelData.fits === "yes"
@@ -291,6 +298,11 @@ PageBase {
                 }
             }
         }
+    }
+
+    Group {
+        visible: Plugins.loaded && Plugins.catalogNote !== ""
+        InfoRow { icon: "warning"; label: I18n.t("The plugin list may not be the newest"); sub: Plugins.catalogNote }
     }
 
     Group {
