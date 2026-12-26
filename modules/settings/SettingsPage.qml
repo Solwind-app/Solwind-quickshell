@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -62,7 +61,7 @@ PageBase {
         }
         ButtonRow {
             icon: "power_settings_new"
-            label: Nbfc.hasService || Nbfc.noPlugin ? I18n.t("Quit (fans go back to NBFC)") : I18n.t("Quit (fans go back to automatic)")
+            label: Nbfc.hasService ? I18n.t("Quit (fans go back to NBFC)") : Nbfc.noPlugin ? I18n.t("Quit") : I18n.t("Quit (fans go back to automatic)")
             sub: I18n.t("Closing the window keeps Solwind's background service running (it drives the fans). To open the window again: the app menu or solwind-quickshell")
             trailing: ""
             onClicked: Nbfc.releaseAndQuit()
@@ -110,8 +109,8 @@ PageBase {
 
     Group {
         title: I18n.t("About")
-        InfoRow { icon: "info"; label: "Solwind"; value: version.text().trim() }
+        InfoRow { icon: "info"; label: "Solwind"; value: Daemon.connected ? Daemon.version : I18n.t("No background service") }
+        InfoRow { icon: "web_asset"; label: "Solwind-quickshell"; value: Daemon.windowVersion }
         InfoRow { icon: "folder"; label: I18n.t("App folder"); value: Quickshell.shellPath("").replace(/\/$/, "") }
     }
-    FileView { id: version; path: Quickshell.shellPath("VERSION"); blockLoading: true }
 }

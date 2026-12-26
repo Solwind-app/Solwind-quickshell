@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -15,7 +14,8 @@ PageBase {
     function open(url) { Quickshell.execDetached(["xdg-open", url]) }
 
     Group {
-        InfoRow { icon: "info"; label: "Solwind"; value: version.text().trim() }
+        InfoRow { icon: "info"; label: "Solwind"; value: Daemon.connected ? Daemon.version : I18n.t("No background service") }
+        InfoRow { icon: "web_asset"; label: "Solwind-quickshell"; value: Daemon.windowVersion }
         InfoRow {
             icon: "gavel"
             label: I18n.t("License")
@@ -52,5 +52,4 @@ PageBase {
             onClicked: page.open("https://github.com/caelestia-dots")
         }
     }
-    FileView { id: version; path: Quickshell.shellPath("VERSION"); blockLoading: true }
 }
