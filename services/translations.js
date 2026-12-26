@@ -25,6 +25,8 @@ var dict = {
         "In a terminal: solwind restart": "Terminalde: solwind restart",
         "The plugin list couldn't be read": "Eklenti listesi okunamadı",
         "That didn't work": "Olmadı",
+        "The report couldn't be created": "Rapor oluşturulamadı",
+        "solwind report ended with code %1": "solwind report %1 koduyla bitti",
         "Done": "Tamam",
         "Working… (downloading and building can take a minute)": "Çalışıyor… (indirme ve derleme bir dakika sürebilir)",
         "Install": "Kur",

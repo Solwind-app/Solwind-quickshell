@@ -11,6 +11,7 @@ Group {
     title: I18n.t("Problem?")
 
     property string file: ""                  // last report created
+    property string error: ""                 // why the last one couldn't be
     property bool busy: false
     readonly property string issues: "https://github.com/Solwind-app/Solwind/issues"
 
@@ -22,12 +23,19 @@ Group {
         enabled: !g.busy
         onClicked: {
             g.busy = true
-            cmd.go([Quickshell.env("SOLWIND_CLI") || "solwind", "report"], (code, out) => {
+            cmd.go([Quickshell.env("SOLWIND_CLI") || "solwind", "report"], (code, out, err) => {
                 g.busy = false
-                const m = out.match(/(\/\S*solwind-report-[0-9-]+\.txt)/)
+                const m = code === 0 ? out.match(/(\/\S*solwind-report-[0-9-]+\.txt)/) : null
                 g.file = m ? m[1] : ""
+                g.error = m ? "" : (err || out).trim() || I18n.t("solwind report ended with code %1").arg(code)
             })
         }
+    }
+    InfoRow {
+        visible: g.error !== ""
+        icon: "error"
+        label: I18n.t("The report couldn't be created")
+        sub: g.error
     }
     ButtonRow {
         visible: g.file !== ""
