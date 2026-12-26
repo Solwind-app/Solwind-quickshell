@@ -58,7 +58,7 @@ PageBase {
             controlled: true
             checked: Tray.enabled
             enabled: Daemon.connected
-            onToggled: v => Settings.setUi("tray", v)
+            onToggled: v => Settings.setTray(v)
         }
         ButtonRow {
             icon: "power_settings_new"
@@ -86,16 +86,16 @@ PageBase {
             controlled: true
             checked: Notify.enabled
             enabled: Daemon.connected
-            onToggled: v => Settings.setNotify("enabled", v)
+            onToggled: v => Settings.setNotify(v)
         }
         ToggleRow {
             icon: "tune"
             label: I18n.t("Notify on profile change")
             sub: I18n.t("When the profile is changed from the terminal or a keybind")
             controlled: true
-            checked: Notify.profiles
+            checked: Settings.notifyProfile
             enabled: Notify.enabled && Daemon.connected
-            onToggled: v => Settings.setNotify("profile", v)
+            onToggled: v => Settings.setNotifyProfile(v)
         }
         ButtonRow {
             icon: "send"

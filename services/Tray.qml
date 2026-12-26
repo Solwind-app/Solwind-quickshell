@@ -7,7 +7,7 @@ import QtQuick
 // State goes to its stdin as JSON lines; tray.py writes clicks to stdout as commands.
 Singleton {
     id: root
-    readonly property bool enabled: Settings.uiOn("tray")
+    readonly property bool enabled: Settings.tray
     // Tray icon: the app icon (theme icon "solwind" if it can't be loaded)
     readonly property string iconFile: Quickshell.shellPath("assets/solwind.svg")
 
@@ -40,8 +40,9 @@ Singleton {
                 const arg = sp < 0 ? "" : line.slice(sp + 1)
                 if (cmd === "toggle") root.toggleRequested()
                 else if (cmd === "profile") root.profileRequested(arg)
-                else if (cmd === "boost" && !Nbfc.setBoost(parseInt(arg) || 0))
-                    Notify.send(I18n.t("Max fan not turned on"), Nbfc.boostBlocked(), "normal", "dialog-information")
+                else if (cmd === "boost") Nbfc.setBoost(parseInt(arg) || 0, r => {
+                    if (!r.ok) Notify.send(I18n.t("Max fan not turned on"), r.error, "normal", "dialog-information")
+                })
                 else if (cmd === "quit") Nbfc.releaseAndQuit()
             }
         }

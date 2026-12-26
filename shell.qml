@@ -111,17 +111,11 @@ ShellRoot {
                         dot: Colours.error
                         text: I18n.t("No background service")
                     }
-                    // A daemon started with --observe (development) refuses every change
                     // The window app and solwindd of different versions (updated while solwindd ran)
                     Chip {
                         visible: Daemon.versionMismatch
                         dot: Colours.warning
-                        text: I18n.t("Updated: restart Solwind")
-                    }
-                    Chip {
-                        visible: Daemon.observe
-                        dot: Colours.warning
-                        text: I18n.t("Observe mode (read only)")
+                        text: Daemon.versionText
                     }
                     Chip {
                         visible: Daemon.connected
@@ -144,7 +138,7 @@ ShellRoot {
                 // The navigation's chips don't fit a folded navigation: what must not go unseen is said here then
                 Rectangle {
                     id: notice
-                    visible: win.compact && (Daemon.versionMismatch || Daemon.observe)
+                    visible: win.compact && Daemon.versionMismatch
                     anchors { top: parent.top; left: parent.left; right: parent.right; margins: Tokens.padding.medium }
                     height: noticeText.implicitHeight + Tokens.padding.medium * 2
                     radius: Tokens.rounding.medium
@@ -153,8 +147,7 @@ ShellRoot {
                         id: noticeText
                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: Tokens.padding.large }
                         wrapMode: Text.WordWrap
-                        text: [Daemon.observe ? I18n.t("Observe mode (read only)") : "", Daemon.versionMismatch ? I18n.t("Updated: restart Solwind") : ""]
-                            .filter(x => x !== "").join(" · ")
+                        text: Daemon.versionText
                         color: Colours.warning
                         font: Tokens.font.label.medium
                     }
@@ -236,8 +229,8 @@ ShellRoot {
 
     // Tray (Caelestia bar): left click shows/hides the window, the menu has profiles and max fan
     Binding { target: Tray; property: "windowVisible"; value: root.shown }
-    Binding { target: Tray; property: "profiles"; value: Nbfc.canSetSpeeds ? FanState.allProfiles().map(p => FanState.displayName(p)) : [] }
-    Binding { target: Tray; property: "active"; value: FanState.activeName() }
+    Binding { target: Tray; property: "profiles"; value: Nbfc.canSetSpeeds ? FanState.profiles.map(p => p.label) : [] }
+    Binding { target: Tray; property: "active"; value: FanState.activeName }
     Binding {
         target: Tray; property: "labels"
         value: ({ show: I18n.t("Show window"), hide: I18n.t("Hide window"), boost: I18n.t("Max fan (15 min)"),
@@ -246,7 +239,7 @@ ShellRoot {
     Binding { target: Tray; property: "boost"; value: Nbfc.boosting }
     Binding {
         target: Tray; property: "tooltip"
-        value: (FanState.activeName() || I18n.t("Custom settings"))
+        value: (FanState.activeName || I18n.t("Custom settings"))
                + (isFinite(Nbfc.temp) ? " · CPU " + Math.round(Nbfc.temp) + "°C" : "")
                + (isFinite(Sensors.gpu) ? " · GPU " + Math.round(Sensors.gpu) + "°C" : "")
                + (Nbfc.boosting ? " · " + I18n.t("Max fan") : "")
@@ -254,17 +247,11 @@ ShellRoot {
     Connections {
         target: Tray
         function onToggleRequested() { root.shown = !root.shown }
-        function onProfileRequested(name) { FanState.applyByName(name, false) }
+        function onProfileRequested(name) { FanState.apply(name) }
     }
 
-    // Terminal control: solwind <command> (= qs ipc -p <app folder> call cc <command> [argument]).
-    // A failure is answered with "ERROR<tab>message" (exit code 1) or, for a wrong argument, "USAGE<tab>message"
-    // (exit code 2); bin/solwind prints the message to stderr. The work is done by solwindd: its answer (or its refusal,
-    // solwind.Error.Usage = a wrong argument) is passed on.
-    function fail(msg) { return "ERROR\t" + msg }
-    function badArg(msg) { return "USAGE\t" + msg }
-    function relay(r) { return r.ok ? String(r.value ?? "") : r.errorName === "solwind.Error.Usage" ? badArg(r.error) : fail(r.error) }
-    function daemonText(obj, method) { return relay(Daemon.call(obj, method)) }
+    // The solwind-quickshell command (= qs ipc -p <app folder> call cc <command>). Everything about the fans and the
+    // keyboard is Solwind's own command: solwind help
     IpcHandler {
         target: "cc"
         function toggle(): void { root.shown = !root.shown }
@@ -272,44 +259,7 @@ ShellRoot {
         function tab(i: int): void { root.tab = Math.max(0, Math.min(4, i)); root.shown = true }
         function open(): void { root.shown = true }
         function hide(): void { root.shown = false }
-        // Quit completely: fans driven by Solwind go back to NBFC's automatic control
+        // Quit completely: solwindd too, the fans go back to automatic
         function quit(): void { Nbfc.releaseAndQuit() }
-        // Applies a profile (same code as the button in the UI). Case-insensitive.
-        function profile(name: string): string {
-            const r = FanState.applyByNameResult(name, true)
-            return r.ok ? r.text : r.usage ? root.badArg(r.text) : root.fail(r.text)
-        }
-        function currentProfile(): string { return root.daemonText("fans", "CurrentProfile") }
-        // Max fan: minutes (0 = off, -1 = until turned off)
-        function boost(minutes: int): string {
-            const r = Daemon.call("fans", "SetBoost", "x", [minutes])
-            if (!r.ok) return root.relay(r)
-            return minutes === 0 ? I18n.t("Max fan off")
-                 : minutes > 0 ? I18n.t("Max fan on (%1 min)").arg(minutes) : I18n.t("Max fan on (until turned off)")
-        }
-        function boostStatus(): string { return root.daemonText("fans", "BoostStatus") }
-        function profiles(): string { return root.daemonText("fans", "ProfileList") }
-        // UI language: tr | en (the answer in the new language: the daemon's comes back a moment later)
-        function lang(id: string): string {
-            if (I18n.languages.findIndex(l => l.id === id) < 0) return root.badArg("tr | en")
-            const r = Daemon.call("daemon", "SetLanguage", "s", [id])
-            if (!r.ok) return root.relay(r)
-            return I18n.tIn(id, "Language: %1").arg(I18n.languages.find(l => l.id === id).name)
-        }
-        function currentLang(): string { return I18n.t("Language: %1").arg(I18n.languages.find(l => l.id === I18n.lang)?.name ?? I18n.lang) }
-        // Keyboard light: colour "#rrggbb", brightness in percent (0-100)
-        function kbd(): string { return root.daemonText("keyboard", "StatusText") }
-        // Detection report (laptop, driver, light, permission, support level): handy for bug reports
-        function kbdInfo(): string { return root.daemonText("keyboard", "InfoText") }
-        function kbdColor(hex: string): string { return root.relay(Daemon.call("keyboard", "SetColor", "s", [hex])) }
-        function kbdEffect(name: string): string { return root.relay(Daemon.call("keyboard", "SetEffect", "s", [name])) }
-        function kbdSource(name: string): string { return root.relay(Daemon.call("keyboard", "SetSource", "s", [name])) }
-        function kbdSpeed(percent: int): string { return root.relay(Daemon.call("keyboard", "SetSpeed", "i", [percent])) }
-        // Number of colours for the Caelestia source (3-6)
-        function kbdThemeCount(n: int): string { return root.relay(Daemon.call("keyboard", "SetThemeCount", "i", [n])) }
-        // Lowest and highest breathing level (percent)
-        function kbdRange(low: int, high: int): string { return root.relay(Daemon.call("keyboard", "SetRange", "ii", [low, high])) }
-        function kbdBrightness(percent: int): string { return root.relay(Daemon.call("keyboard", "SetBrightness", "i", [percent])) }
-        function status(): string { return root.daemonText("fans", "StatusText") }
     }
 }

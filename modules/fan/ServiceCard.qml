@@ -34,7 +34,7 @@ Group {
             Btn {
                 icon: "restart_alt"; text: I18n.t("Restart")
                 enabled: Nbfc.running
-                onClicked: Nbfc.restartService(Nbfc.readOnly)
+                onClicked: Nbfc.restartService()
             }
         }
         StyledText {

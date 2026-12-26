@@ -1,42 +1,37 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import QtQuick
 import Solwind
 
-// The way to solwindd (ARCH-PLAN.md phase 5). The daemon reads the sensors and NBFC, drives the fans and the keyboard
-// light, sends the notifications and owns settings.json; the services next to this one only mirror its D-Bus objects
-// for the pages and send it what the user changes. Without the daemon nothing is driven, and the window says so.
+// The way to solwindd. It reads the sensors, drives the fans and the keyboard light, sends the notifications and owns
+// settings.json; the services next to this one only give its state (Solwind's QML module) the names the pages use, and
+// send it what the user changes. Without it nothing is driven, and the window says so.
 Singleton {
     id: root
 
-    readonly property bool connected: Solwind.connected === true
-    // Started with --observe (development): it only reads and refuses every change
-    readonly property bool observe: connected && Solwind.daemon.Mode === "observe"
-    // This window app needs solwindd's D-Bus API 2 (Solwind 1.1.0; docs/DBUS.md "Versions" in Solwind's repository).
-    // An older one still runs after Solwind was updated (then: solwind restart), or Solwind itself is older (update it)
-    readonly property int needApi: 2
-    readonly property int apiVersion: !connected ? 0 : typeof Solwind.daemon.ApiVersion === "number" ? Solwind.daemon.ApiVersion : 1
-    readonly property bool versionMismatch: connected && apiVersion < needApi
+    readonly property bool connected: Solwind.connected
+    // This window needs solwindd's D-Bus API 3 (Solwind 1.2.0; docs/DBUS.md "Versions" in Solwind's repository). An
+    // older one still runs after Solwind was updated (then: solwind restart), or Solwind itself is older (its QML module
+    // too, which has no send() then: update Solwind)
+    readonly property int needApi: 3
+    readonly property bool oldModule: typeof Solwind.send !== "function"
+    readonly property bool versionMismatch: connected && (oldModule || Solwind.daemon.ApiVersion < needApi)
+    readonly property string versionText: oldModule ? I18n.t("Solwind is too old for this window: update it") : I18n.t("Updated: restart Solwind")
     onVersionMismatchChanged: if (versionMismatch)
-        console.warn("[solwind] solwindd " + Solwind.daemon.Version + " has D-Bus API " + apiVersion + ", this window needs " + needApi
-                     + ": restart Solwind (solwind restart), or update it")
+        console.warn("[solwind] solwindd " + Solwind.daemon.Version + " has D-Bus API " + Solwind.daemon.ApiVersion + ", this window needs "
+                     + needApi + ": restart Solwind (solwind restart), or update it")
     readonly property string downText: I18n.t("Solwind's background service (solwindd) is not running")
 
-    // A call: { ok, value (the first answer), values, error, errorName }. Without the daemon it isn't even tried.
-    function call(obj, method, sig, args) {
-        if (Solwind.connected !== true) return { ok: false, value: undefined, values: [], error: downText, errorName: "solwind.Error.Failed" }
-        return Solwind.call(obj, method, sig || "", args || [])
+    // Calls a method; nothing waits for the answer. back (optional): called with { ok, value, values, error, errorName }.
+    // A refusal without it is only logged: the state shows what happened.
+    function send(object, method, args, back) {
+        if (oldModule) console.warn("[solwind] " + object + "." + method + ": " + versionText)
+        else if (back) Solwind.send(object, method, args ?? [], back)
+        else Solwind.send(object, method, args ?? [])
     }
-    // A change whose answer nobody waits for: a refusal is only logged (the daemon's state shows what happened)
-    function send(obj, method, sig, args) {
-        const r = call(obj, method, sig, args)
-        if (!r.ok) console.warn("[solwind] " + obj + "." + method + ": " + r.error)
-        return r
-    }
-    // A text the daemon makes (status, profile list ...), "" if it can't be had
-    function text(obj, method) {
-        const r = call(obj, method)
-        return r.ok ? String(r.value) : ""
+    Connections {
+        target: Solwind
+        ignoreUnknownSignals: true               // (an old module has no refused())
+        function onRefused(method, error) { console.warn("[solwind] " + method + ": " + error) }
     }
 }

@@ -10,7 +10,8 @@ GroupItem {
     property string label
     property string sub: ""
     property string readout
-    property alias value: sl.value
+    property alias value: sl.value     // the state, 0..1 (see Slide)
+    readonly property alias shown: sl.shown   // what the slider shows, for the readout
     property bool flat: false          // already inside a card's row: no second background or padding
     signal moved(real v)
 

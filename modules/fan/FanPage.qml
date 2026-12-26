@@ -35,13 +35,13 @@ PageBase {
         }
     }
 
-    // A fan plugin without a service (HP) that can't write now says why
+    // Why the fans can't be changed now, whatever it is (a stopped NBFC has its own row below, with the way to start it)
     Group {
-        visible: !Nbfc.noPlugin && !Nbfc.hasService && (!Nbfc.running || Nbfc.readOnly)
+        visible: !Nbfc.noPlugin && !Nbfc.canWrite && (!Nbfc.hasService || Nbfc.running)
         InfoRow {
             icon: "error"
             label: I18n.t("Fan speeds can't be changed now")
-            sub: Nbfc.boostBlocked()
+            sub: Nbfc.whyNot
         }
     }
 
@@ -60,12 +60,12 @@ PageBase {
         }
     }
 
-    // Fan settings are locked while the service is stopped or in read-only mode
+    // Fan settings are locked while nothing can be written
     ColumnLayout {
         visible: !Nbfc.noPlugin
         Layout.fillWidth: true
         spacing: Tokens.spacing.large
-        enabled: Nbfc.running && !Nbfc.readOnly
+        enabled: Nbfc.canWrite
         opacity: enabled ? 1 : 0.4
         Behavior on opacity { Anim { type: Anim.DefaultEffects } }
 
@@ -108,7 +108,6 @@ PageBase {
                     fanIndex: index
                     name: I18n.t("Fan %1").arg(index + 1)
                     subtitle: info ? info.name : ""
-                    info: Nbfc.fans[index]
                     active: !FanState.globalOn
                 }
             }
@@ -144,24 +143,18 @@ PageBase {
             spacing: Tokens.spacing.largeIncreased
             ProfileCard {
                 visible: Nbfc.fans.length > 0
-                enabled: Nbfc.running && !Nbfc.readOnly
+                enabled: Nbfc.canWrite
                 opacity: enabled ? 1 : 0.4
             }
             // Every fan plugin's that can set speeds: the core applies it, whatever drives the fans
             Group {
                 visible: Nbfc.canSetSpeeds
                 SliderRow {
-                    id: safetyRow
                     icon: "local_fire_department"
                     label: I18n.t("Safety limit (Fixed/Curve fans go to 100% above it)")
                     value: (Nbfc.safety - 70) / 25
-                    readout: Math.round(70 + value * 25) + "°C"
-                    onMoved: v => { Nbfc.safety = Math.round(70 + v * 25); Settings.setSafety(Nbfc.safety) }
-                }
-                // The slider loses its binding once dragged
-                Connections {
-                    target: Nbfc
-                    function onSafetyChanged() { safetyRow.value = (Nbfc.safety - 70) / 25 }
+                    readout: Math.round(70 + shown * 25) + "°C"
+                    onMoved: v => Nbfc.setSafety(Math.round(70 + v * 25))
                 }
             }
         }

@@ -16,7 +16,7 @@ PageBase {
     title: wide ? "" : I18n.t("Keyboard")
     sub: !wide && Keyboard.available ? Keyboard.name : ""
 
-    readonly property bool canWrite: Keyboard.available && Keyboard.writable
+    readonly property bool canWrite: Keyboard.canWrite
     readonly property bool breathing: Keyboard.effect === "breathing"
     readonly property bool animated: Keyboard.effectsAllowed && Keyboard.effect !== "static"     // breathing or colour cycle
     // Colour source options (Caelestia has its own switch). A colour cycle needs more than one colour: no choice there.
@@ -99,7 +99,11 @@ PageBase {
     ]
 
     // Read the current state when the window opens (may have changed via Fn keys)
-    Component.onCompleted: Keyboard.refresh()
+    Component.onCompleted: if (Daemon.connected) Keyboard.refresh()
+    Connections {
+        target: Daemon
+        function onConnectedChanged() { if (Daemon.connected) Keyboard.refresh() }
+    }
 
     ColumnLayout {
         id: col
@@ -203,7 +207,6 @@ PageBase {
                     }
 
                     SliderRow {
-                        id: speedRow
                         flat: true
                         label: I18n.t("Speed")
                         value: Keyboard.speed
@@ -211,7 +214,6 @@ PageBase {
                         onMoved: v => Keyboard.setSpeed(v)
                     }
                     SliderRow {
-                        id: lowRow
                         flat: true
                         visible: page.breathing
                         label: I18n.t("Lowest")
@@ -220,20 +222,12 @@ PageBase {
                         onMoved: v => Keyboard.setRange(v, Keyboard.maxLevel)
                     }
                     SliderRow {
-                        id: highRow
                         flat: true
                         visible: page.breathing
                         label: I18n.t("Highest")
                         value: Keyboard.maxLevel
                         readout: page.pct(Keyboard.maxLevel)
                         onMoved: v => Keyboard.setRange(Keyboard.minLevel, v)
-                    }
-                    // Sliders lose their binding once dragged; resync when the value changes elsewhere (the other slider pushed it, terminal)
-                    Connections {
-                        target: Keyboard
-                        function onMinLevelChanged() { lowRow.value = Keyboard.minLevel }
-                        function onMaxLevelChanged() { highRow.value = Keyboard.maxLevel }
-                        function onSpeedChanged() { speedRow.value = Keyboard.speed }
                     }
                     StyledText {
                         visible: page.breathing
@@ -319,20 +313,12 @@ PageBase {
             // Lights with only a few levels (ASUS 0-3, Lenovo 0-1/0-2) get one button per level instead of a slider
             readonly property bool stepped: Keyboard.maxBrightness <= 3
             SliderRow {
-                id: bright
                 visible: !brightCard.stepped
                 label: I18n.t("Level")
-                value: Keyboard.maxBrightness > 0 ? Keyboard.brightness / Keyboard.maxBrightness : 0
+                value: Keyboard.brightness / Keyboard.maxBrightness
                 icon: "brightness_6"
-                readout: page.pct(value)
+                readout: page.pct(shown)
                 onMoved: v => Keyboard.setBrightness(v * Keyboard.maxBrightness)
-            }
-            // The slider loses its binding once dragged; resync when brightness changes elsewhere (buttons, terminal)
-            Connections {
-                target: Keyboard
-                function onBrightnessChanged() {
-                    if (Keyboard.maxBrightness > 0) bright.value = Keyboard.brightness / Keyboard.maxBrightness
-                }
             }
             GroupItem {
                 RowLayout {

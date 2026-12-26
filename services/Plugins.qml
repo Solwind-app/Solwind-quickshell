@@ -18,7 +18,7 @@ Singleton {
     property var helper: []
     // What solwindd loaded when it started (D-Bus Plugins: [{ id, kind, file, format, used, ... }]): which one drives the
     // fans and the keyboard light now. A plugin installed since then isn't in it until solwindd starts again.
-    readonly property var running: Solwind.connected === true && Solwind.daemon.Plugins ? Array.from(Solwind.daemon.Plugins) : []
+    readonly property var running: Solwind.daemon.Plugins
     readonly property string helperDir: "/etc/solwind/plugins/"
     function viaHelper(p) { return p.format === "json" && String(p.file).indexOf(helperDir) === 0 }
     // The running plugin of a catalog entry (the user's folder; the fan helper's plugin of the same id is another one)

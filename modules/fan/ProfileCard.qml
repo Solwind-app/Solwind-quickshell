@@ -9,11 +9,7 @@ Card {
     id: card
     title: Nbfc.canSetSpeeds ? I18n.t("Profiles") : ""
 
-    readonly property string cfgId: Nbfc.configId
-    readonly property var custom: Settings.profilesOf(cfgId)
-    readonly property string active: FanState.activeId()      // id of the active profile ("" = none)
-    readonly property var all: FanState.builtins.map(p => Object.assign({ builtin: true }, p))
-                                   .concat(custom.map(p => Object.assign({ builtin: false, icon: "tune" }, p)))
+    readonly property string active: FanState.active          // "" = own settings
     readonly property string newName: nameInput.text.trim()
     readonly property bool nameTaken: FanState.reservedName(newName)
     property string confirmDelete: ""        // second click needed to delete
@@ -21,7 +17,7 @@ Card {
     StyledText {
         visible: Nbfc.canSetSpeeds
         Layout.fillWidth: true
-        text: card.active !== "" ? I18n.t("Active: %1").arg(FanState.activeName()) : I18n.t("Custom settings (no profile selected)")
+        text: card.active !== "" ? I18n.t("Active: %1").arg(FanState.activeName) : I18n.t("Custom settings (no profile selected)")
         color: Colours.fgDim
         font: Tokens.font.label.small
     }
@@ -32,7 +28,7 @@ Card {
         spacing: 8
 
         Repeater {
-            model: card.all
+            model: FanState.profiles
             Rectangle {
                 id: chip
                 required property var modelData
@@ -55,7 +51,7 @@ Card {
                         size: Tokens.font.icon.small
                     }
                     StyledText {
-                        text: chip.deleting ? I18n.t("Delete?") : FanState.displayName(chip.modelData)
+                        text: chip.deleting ? I18n.t("Delete?") : chip.modelData.label
                         color: chip.on || chip.deleting ? Colours.fgOnPrimary : Colours.fgOnSecondaryContainer
                         font: Tokens.font.label.large
                     }
@@ -73,10 +69,9 @@ Card {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        console.log("[solwind] profile button: " + chip.modelData.name)
                         if (chip.deleting) { card.confirmDelete = ""; return }   // cancel the delete
                         card.confirmDelete = ""
-                        console.log("[solwind] " + FanState.applyByName(chip.modelData.name, false))
+                        FanState.apply(chip.modelData.name)
                     }
                 }
                 MouseArea {
@@ -91,7 +86,7 @@ Card {
                             // Reset first: removing the profile destroys this chip, and nothing after that may run here
                             const name = chip.modelData.name
                             card.confirmDelete = ""
-                            Settings.removeProfile(card.cfgId, name)
+                            FanState.remove(name)
                         } else {
                             card.confirmDelete = chip.modelData.name
                         }
@@ -128,7 +123,7 @@ Card {
             Btn {
                 required property var modelData
                 text: modelData.t
-                enabled: Nbfc.boostBlocked() === ""             // nothing could be written now
+                enabled: Nbfc.boostBlocked === ""             // nothing could be written now
                 opacity: enabled ? 1 : 0.4
                 onClicked: if (enabled) Nbfc.setBoost(modelData.m)
             }
@@ -182,8 +177,7 @@ Card {
             opacity: enabled ? 1 : 0.4
             onClicked: {
                 if (!enabled) return
-                Settings.saveProfile(card.cfgId, FanState.snapshot(card.newName))
-                Settings.setActive(card.cfgId, card.newName)
+                FanState.save(card.newName)
                 nameInput.text = ""
             }
         }

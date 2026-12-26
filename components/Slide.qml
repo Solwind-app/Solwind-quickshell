@@ -6,7 +6,13 @@ import qs.services
 // filled part, a thin handle with a gap on both sides, the rest of the track, and a dot at its end.
 Item {
     id: s
-    property real value: 0.5          // 0..1
+    property real value: 0.5          // 0..1, what it is set to: a binding to the state stays, a drag doesn't replace it
+    // What the slider shows: the finger's place while it is dragged and until the state had time to follow the last step
+    // (older steps of the drag still come in then), else the value
+    readonly property real shown: held ? finger : value
+    property bool held: false
+    property real finger: 0
+    Timer { id: settle; interval: 300; onTriggered: s.held = false }
     property color accent: Colours.primary
     signal moved(real v)              // only while the user drags
 
@@ -14,7 +20,7 @@ Item {
     implicitHeight: Tokens.padding.medium * 2
     readonly property real gap: Tokens.spacing.extraSmall
     readonly property real handleW: 4
-    readonly property real pos: Math.max(0, Math.min(1, value)) * (width - handleW)
+    readonly property real pos: Math.max(0, Math.min(1, shown)) * (width - handleW)
     readonly property real r: Math.min(Tokens.rounding.small, height / 2)
 
     // Filled part (rounded at the start, almost square next to the handle)
@@ -64,10 +70,13 @@ Item {
         preventStealing: true
         cursorShape: Qt.PointingHandCursor
         function upd(m) {
-            s.value = Math.max(0, Math.min(1, (m.x - s.handleW / 2) / (s.width - s.handleW)))
-            s.moved(s.value)
+            s.finger = Math.max(0, Math.min(1, (m.x - s.handleW / 2) / (s.width - s.handleW)))
+            s.held = true
+            s.moved(s.finger)
         }
-        onPressed: m => upd(m)
+        onPressed: m => { settle.stop(); upd(m) }
+        onReleased: settle.restart()
+        onCanceled: settle.restart()
         onPositionChanged: m => upd(m)
     }
 }

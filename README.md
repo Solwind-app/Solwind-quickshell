@@ -20,7 +20,7 @@ Install [Solwind](https://github.com/Solwind-app/Solwind#install) first: this wi
 
 | Needed | For | Arch package |
 |---|---|---|
-| Solwind 1.1.0 or newer (D-Bus API 2) | everything | [Solwind](https://github.com/Solwind-app/Solwind) |
+| Solwind 1.2.0 or newer (D-Bus API 3) | everything | [Solwind](https://github.com/Solwind-app/Solwind) |
 | [Quickshell](https://quickshell.org) 0.3.x, [Caelestia shell](https://github.com/caelestia-dots/shell), Material Symbols | the window | `quickshell`, `caelestia-shell` (AUR), `ttf-material-symbols-variable` |
 | Optional | tray icon | `python-gobject` |
 
@@ -62,8 +62,8 @@ With Solwind installed (or a built Solwind checkout whose `bin/solwind` is on `P
 
 The code is laid out like this:
 
-- `shell.qml`: the window, the tray and the terminal commands (`qs ipc`).
-- `services/`: the D-Bus side (through Solwind's QML module) and the settings. Turkish texts are in `services/translations.js`.
+- `shell.qml`: the window, the tray and the `solwind-quickshell` commands (`qs ipc`).
+- `services/`: Solwind's state for the pages, straight from its QML module (`import Solwind`), and the changes sent to it. No rule of Solwind is repeated here: if a page needs to know something solwindd doesn't say, solwindd has to say it. Turkish texts are in `services/translations.js`.
 - `modules/`, `components/`: the pages and their parts.
 - `scripts/tray.py`: the tray icon (Quickshell can show tray icons but can't publish one).
 

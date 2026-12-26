@@ -11,44 +11,13 @@ Card {
     property bool isGlobal: false
     property int fanIndex: 0
     property bool active: true               // false on the per-fan cards while Global is on
-    property var info: null                  // Nbfc.fans[i] (null on the Global card)
-    // The card is a view of FanState: settings come from there, changes go there (the card is destroyed with the window)
-    readonly property var source: isGlobal ? FanState.globalSt : (FanState.fanSt[fanIndex] ?? FanState.autoSt)
-    property int mode: 0
-    property bool smoothCurve: true
-    property string src: "cpu"               // temperature followed in Curve mode: cpu | gpu | max
-    readonly property var srcKeys: ["cpu", "gpu", "max"]
-    property int hyst: 3                     // Curve: how many degrees the temperature must drop before slowing down
-    property var curve: [{ t: 45, s: 20 }, { t: 55, s: 40 }, { t: 65, s: 60 }, { t: 75, s: 80 }, { t: 85, s: 100 }]
+    readonly property var info: Nbfc.fans[fanIndex]   // (the Global card: the first fan's)
+    // The setting this card shows and changes: solwindd's, nothing is kept here
+    readonly property var st: (isGlobal ? FanState.globalSt : FanState.fanSt[fanIndex]) ?? ({})
+    readonly property int mode: st.mode ?? 0 // 0 Auto, 1 Fixed, 2 Curve
+    readonly property var srcKeys: ["cpu", "gpu", "max"]   // the temperature followed in Curve mode
     readonly property bool allowed: isGlobal ? FanState.globalOn : active
-    // mode: 0 Auto, 1 Fixed, 2 Curve
-    readonly property var st: ({ mode: fan.mode, fixed: fixedRow.value, curve: fan.curve, smooth: fan.smoothCurve, src: fan.src, hyst: fan.hyst })
-
-    // The user changed something: wait 400 ms, then write it to FanState once
-    function touch() { debounce.restart() }
-    Timer {
-        id: debounce
-        interval: 400
-        onTriggered: fan.isGlobal ? FanState.setGlobal(fan.st) : FanState.setFan(fan.fanIndex, fan.st)
-    }
-    // When FanState changes (startup, profile, terminal), sync the card to it
-    function sync() {
-        const s = source
-        if (!s) return
-        curve = s.curve
-        smoothCurve = s.smooth
-        src = s.src
-        hyst = s.hyst
-        fixedRow.value = s.fixed
-        mode = s.mode
-    }
-    onSourceChanged: if (!debounce.running) sync()
-    // The card is destroyed when the window closes: don't lose a pending (400 ms) change, write it to FanState now
-    Component.onDestruction: if (debounce.running) {
-        debounce.stop()
-        fan.isGlobal ? FanState.setGlobal(fan.st) : FanState.setFan(fan.fanIndex, fan.st)
-    }
-    Component.onCompleted: sync()
+    function change(fields) { isGlobal ? FanState.changeAll(fields) : FanState.change(info.id, fields) }
 
     RowLayout {
         Layout.fillWidth: true
@@ -71,7 +40,7 @@ Card {
             }
             // Real RPM: only if the driver reports trustworthy values (always 0 on some models)
             StyledText {
-                readonly property real rpm: Sensors.rpm(fan.fanIndex)
+                readonly property real rpm: fan.info?.rpm ?? NaN
                 visible: isFinite(rpm)
                 Layout.alignment: Qt.AlignRight
                 text: Math.round(rpm) + " RPM"
@@ -93,11 +62,11 @@ Card {
             model: [I18n.t("Auto"), I18n.t("Fixed"), I18n.t("Curve")]
             controlled: true
             current: fan.mode
-            onPicked: i => { fan.mode = i; fan.touch() }
+            onPicked: i => fan.change({ mode: i })
         }
 
         // Auto: the NBFC config's own curve (read-only) + copy it into your own curve
-        readonly property var cfgCurve: Nbfc.configCurves[fan.isGlobal ? 0 : fan.fanIndex] ?? null
+        readonly property var cfgCurve: Nbfc.configCurves[fan.fanIndex] ?? null
         StyledText {
             visible: fan.mode === 0
             Layout.fillWidth: true
@@ -115,7 +84,7 @@ Card {
             readOnly: true
             points: parent.cfgCurve ? parent.cfgCurve.points : []
             smoothCurve: false
-            liveTemp: Nbfc.sourceTemp(fan.isGlobal ? 0 : fan.fanIndex, "cpu")
+            liveTemp: fan.info?.temp ?? NaN
         }
         Btn {
             visible: fan.mode === 0 && parent.cfgCurve !== null
@@ -124,23 +93,17 @@ Card {
             text: I18n.t("Edit this curve")
             onClicked: {
                 const c = parent.cfgCurve
-                fan.curve = c.points.map(p => ({ t: p.t, s: p.s }))
-                fan.smoothCurve = false
-                fan.hyst = c.hyst
-                fan.src = "cpu"
-                fan.mode = 2
-                fan.touch()
+                fan.change({ mode: 2, curve: c.points, smooth: false, hyst: c.hyst, src: "cpu" })
             }
         }
 
         SliderRow {
-            id: fixedRow
             visible: fan.mode === 1
             flat: true
             label: I18n.t("Fixed speed")
-            value: 0.5
-            readout: Math.round(value * 100) + "%"
-            onMoved: fan.touch()
+            value: fan.st.fixed ?? 0.5
+            readout: Math.round(shown * 100) + "%"
+            onMoved: v => fan.change({ fixed: v })
         }
 
         // Temperature source (only meaningful with a discrete GPU)
@@ -152,30 +115,30 @@ Card {
             Segment {
                 controlled: true
                 model: ["CPU", "GPU", I18n.t("Hottest")]
-                current: Math.max(0, fan.srcKeys.indexOf(fan.src))
-                onPicked: i => { fan.src = fan.srcKeys[i]; fan.touch() }
+                current: Math.max(0, fan.srcKeys.indexOf(fan.st.src))
+                onPicked: i => fan.change({ src: fan.srcKeys[i] })
             }
         }
 
         CurveEditor {
             visible: fan.mode === 2
             Layout.fillWidth: true
-            points: fan.curve
-            smoothCurve: fan.smoothCurve
-            liveTemp: fan.isGlobal ? Nbfc.sourceTemp(0, fan.src) : Nbfc.sourceTemp(fan.fanIndex, fan.src)
-            onEdited: pts => { fan.curve = pts; fan.touch() }
-            onSmoothPicked: v => { fan.smoothCurve = v; fan.touch() }
+            points: fan.st.curve ?? []
+            smoothCurve: fan.st.smooth ?? true
+            liveTemp: fan.info?.followsTemp ?? NaN
+            onEdited: pts => fan.change({ curve: pts })
+            onSmoothPicked: v => fan.change({ smooth: v })
         }
 
         Stepper {
             visible: fan.mode === 2
             Layout.fillWidth: true
             label: I18n.t("Slow-down delay")
-            value: fan.hyst
+            value: fan.st.hyst ?? 0
             from: 0
             to: 10
             unit: "°C"
-            onMoved: v => { fan.hyst = v; fan.touch() }
+            onMoved: v => fan.change({ hyst: v })
         }
     }
 }
