@@ -16,7 +16,7 @@ Singleton {
     readonly property int needApi: 3
     readonly property bool oldModule: typeof Solwind.send !== "function"
     readonly property bool versionMismatch: connected && (oldModule || Solwind.daemon.ApiVersion < needApi)
-    readonly property string versionText: oldModule ? I18n.t("Solwind is too old for this window: update it") : I18n.t("Updated: restart Solwind")
+    readonly property string versionText: oldModule ? I18n.t("Solwind is too old: update it") : I18n.t("Updated: restart Solwind")
     onVersionMismatchChanged: if (versionMismatch)
         console.warn("[solwind] solwindd " + Solwind.daemon.Version + " has D-Bus API " + Solwind.daemon.ApiVersion + ", this window needs "
                      + needApi + ": restart Solwind (solwind restart), or update it")

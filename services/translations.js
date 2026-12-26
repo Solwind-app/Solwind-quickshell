@@ -214,7 +214,7 @@ var dict = {
         "Solwind's background service (solwindd) is not running": "Solwind'in arka plan servisi (solwindd) çalışmıyor",
         "No background service": "Arka plan servisi yok",
         "Updated: restart Solwind": "Güncellendi: Solwind'i yeniden başlat",
-        "Solwind is too old for this window: update it": "Solwind bu pencere için eski: güncelle",
+        "Solwind is too old: update it": "Solwind eski: güncelle",
         "Closing the window keeps Solwind's background service running (it drives the fans). To open the window again: the app menu or solwind-quickshell": "Pencereyi kapatmak Solwind'in arka plan servisini durdurmaz (fanları o sürer). Pencereyi yeniden açmak için: uygulama menüsü ya da solwind-quickshell",
         "It reads the sensors and drives the fans and the keyboard light; this window only shows and changes its settings. It shows up here as soon as it runs.": "Sensörleri o okur, fanları ve klavye ışığını o sürer; bu pencere yalnızca ayarlarını gösterir ve değiştirir. Çalışmaya başladığı anda burada görünür.",
         "Fan control and keyboard lighting for laptops": "Dizüstü bilgisayarlar için fan kontrolü ve klavye aydınlatması",
