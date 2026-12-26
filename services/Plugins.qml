@@ -68,10 +68,16 @@ Singleton {
     function install(p) { act(p.id, commandFor(p).concat("install", p.id)) }
     function remove(p) { act(p.id, commandFor(p).concat("remove", p.id)) }
     function setEnabled(p, on) { act(p.id, [root.tool, on ? "enable" : "disable", p.id]) }
-    // solwindd loads plugins when it starts: the service again, and this window back once it is up (both go: the
-    // window app is part of the service). Run outside the service, so it isn't stopped with it.
+    // solwindd loads plugins when it starts: the service again, and this window back once it is up (it goes too when the
+    // tray icon's service started it: that one is part of solwind.service). Run outside the service, so it isn't stopped
+    // with it.
     readonly property bool canRestart: Autostart.ours
     property bool restarting: false
+    // A solwindd that just started has loaded what was installed: nothing is left to do, whoever started it again
+    readonly property bool connected: Daemon.connected
+    onConnectedChanged: if (connected) { changed = false; restarting = false }
+    // (systemd-run answers before the restart is over: if solwindd doesn't come back, the button works again)
+    Timer { interval: 30000; running: root.restarting; onTriggered: root.restarting = false }
     function restart() {
         if (!canRestart || restarting) return
         restarting = true

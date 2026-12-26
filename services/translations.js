@@ -21,7 +21,7 @@ var dict = {
         "Only the plugins you install are downloaded": "Sadece kurduğun eklentiler indirilir",
         "Each comes from Solwind's catalog at a fixed version (a commit of the Solwind-plugins repository, checked by git), is built on this computer (its build steps run here, as you) and goes into your home folder. No password is needed, except for a fan plugin of the fan helper: that is only a text file, and root keeps it.": "Her biri Solwind'in kataloğundan sabit bir sürümle gelir (Solwind-plugins deposunun git'in doğruladığı bir commit'i), bu bilgisayarda derlenir (derleme adımları burada, senin kullanıcınla çalışır) ve ev klasörüne kurulur. Şifre gerekmez; sadece fan yardımcısının fan eklentileri şifre ister: onlar yalnızca bir metin dosyasıdır ve root'ta durur.",
         "Restart Solwind to load them": "Yüklenmeleri için Solwind'i yeniden başlat",
-        "The background service starts again; this window closes and opens again": "Arka plan servisi yeniden başlar; bu pencere kapanıp yeniden açılır",
+        "The background service starts again; this window may close and open again": "Arka plan servisi yeniden başlar; bu pencere kapanıp yeniden açılabilir",
         "In a terminal: solwind restart": "Terminalde: solwind restart",
         "The plugin list couldn't be read": "Eklenti listesi okunamadı",
         "That didn't work": "Olmadı",

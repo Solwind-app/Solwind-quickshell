@@ -109,7 +109,7 @@ PageBase {
             icon: "restart_alt"
             accent: Colours.primary
             label: I18n.t("Restart Solwind to load them")
-            sub: I18n.t("The background service starts again; this window closes and opens again")
+            sub: I18n.t("The background service starts again; this window may close and open again")
             trailing: "play_arrow"
             enabled: !Plugins.restarting
             onClicked: Plugins.restart()
