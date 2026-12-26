@@ -23,6 +23,7 @@ Group {
         enabled: !g.busy
         onClicked: {
             g.busy = true
+            g.error = ""
             cmd.go([Quickshell.env("SOLWIND_CLI") || "solwind", "report"], (code, out, err) => {
                 g.busy = false
                 const m = code === 0 ? out.match(/(\/\S*solwind-report-[0-9-]+\.txt)/) : null
