@@ -212,7 +212,10 @@ ShellRoot {
     // drives them), so without any of these it ends and frees its memory. Without
     // the daemon it waits a minute before giving up the tray: systemd starts a crashed solwindd again within 3 s (up to
     // 5 times a minute), and an automatic restart may not start the tray unit again (not checked), so this one waits.
-    readonly property bool needed: root.shown || (Daemon.connected && (Tray.enabled || Keyboard.followsTheme))
+    readonly property bool needed: root.shown || (Daemon.connected && (Tray.enabled || root.followsTheme))
+    // (a property of its own, so Keyboard is there from the start: it gives solwindd the theme's colours. QML makes a
+    // singleton when it is first read, and "Tray.enabled || ..." never reads it while the tray icon is on)
+    readonly property bool followsTheme: Keyboard.followsTheme
     Timer {
         id: idleQuit
         interval: Daemon.connected ? 1000 : 60000
