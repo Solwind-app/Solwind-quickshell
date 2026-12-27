@@ -72,7 +72,7 @@ install:
 	chmod 644 $(APPSDIR)/solwind.desktop
 	install -Dm 644 assets/solwind.svg $(ICONDIR)/solwind.svg
 	@# the tray icon starts with Solwind's service (whoever starts it: login, solwind start); it ends by itself when
-	@# the tray is off
+	@# the tray is off and the keyboard light doesn't follow the theme
 	install -d $(UNITDIR)
 	sed 's|@BINDIR@|$(PREFIX)/bin|g' dist/solwind-tray.service > $(UNITDIR)/solwind-tray.service
 	chmod 644 $(UNITDIR)/solwind-tray.service

@@ -6,7 +6,7 @@ import Caelestia.Config
 import Caelestia.Images
 
 // Colours come from Caelestia; nothing is ever written to Caelestia's files (read-only):
-//  - ~/.local/state/caelestia/scheme.json  -> colour scheme
+//  - its colour scheme (Scheme)
 //  - Tokens.transparency (shell.json)       -> transparency; a translucent window gets Hyprland's blur
 //  - wallpaper/path.txt                     -> wallpaper luminance (to tint the layers like Caelestia does)
 Singleton {
@@ -38,11 +38,7 @@ Singleton {
     property color fgOnSecondaryContainer: "#e8def8"
     property color fgOnSecondary: "#332d41"
     property color outlineStrong: "#938f99"     // M3 "outline" (`outline` here is M3 "outlineVariant")
-    // The theme's accent colours (tinted to the wallpaper); colour pool for keyboard effects
-    property var accents: []
-    readonly property var accentKeys: ["mauve", "pink", "red", "maroon", "peach", "yellow", "green", "teal",
-                                       "sky", "sapphire", "blue", "lavender", "flamingo", "rosewater"]
-    property bool light: false
+    readonly property bool light: Scheme.light
     readonly property string fontFamily: Tokens.font.body.small.family
 
     // Backgrounds go through the transparency layers: window (0) < card (1) < inside a card (2)
@@ -91,20 +87,14 @@ Singleton {
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/caelestia"
 
-    FileView {
-        path: root.stateDir + "/scheme.json"
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            const s = JSON.parse(text())
-            const c = s.colours
-            root.light = s.mode === "light"
-            for (const k in root.keys)
-                if (c[root.keys[k]]) root[k] = "#" + c[root.keys[k]]
-            for (const k in root.rawKeys)
-                if (c[root.rawKeys[k]]) raw[k] = "#" + c[root.rawKeys[k]]
-            root.accents = root.accentKeys.filter(k => c[k]).map(k => "#" + c[k])
-        }
+    readonly property var scheme: Scheme.colours
+    onSchemeChanged: takeScheme()
+    Component.onCompleted: takeScheme()
+    function takeScheme() {
+        for (const k in root.keys)
+            if (scheme[root.keys[k]]) root[k] = "#" + scheme[root.keys[k]]
+        for (const k in root.rawKeys)
+            if (scheme[root.rawKeys[k]]) raw[k] = "#" + scheme[root.rawKeys[k]]
     }
 
     FileView {

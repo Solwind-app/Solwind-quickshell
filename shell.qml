@@ -207,17 +207,18 @@ ShellRoot {
 
     Timer { id: gcTimer; interval: 1000; onTriggered: gc() }
 
-    // This process only lives while there is something to show: the window, or the tray icon. The fans and the
-    // keyboard light don't need it (solwindd drives them), so without either it ends and frees its memory. Without
+    // This process only lives while there is something to do: the window, the tray icon, or a keyboard light that follows
+    // Caelestia's theme (Keyboard gives solwindd the new colours). The fans and the light itself don't need it (solwindd
+    // drives them), so without any of these it ends and frees its memory. Without
     // the daemon it waits a minute before giving up the tray: systemd starts a crashed solwindd again within 3 s (up to
     // 5 times a minute), and an automatic restart may not start the tray unit again (not checked), so this one waits.
-    readonly property bool needed: root.shown || (Daemon.connected && Tray.enabled)
+    readonly property bool needed: root.shown || (Daemon.connected && (Tray.enabled || Keyboard.followsTheme))
     Timer {
         id: idleQuit
         interval: Daemon.connected ? 1000 : 60000
         running: !root.needed
         onTriggered: if (!root.needed) {
-            console.info("[solwind] No window and no tray icon: the window app ends (solwindd keeps running)")
+            console.info("[solwind] No window, no tray icon and no theme to follow: the window app ends (solwindd keeps running)")
             Qt.quit()
         }
     }

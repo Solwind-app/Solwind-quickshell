@@ -35,13 +35,13 @@ Singleton {
     // The chosen colour at full intensity, unrounded (the wheel's marker follows it)
     readonly property color color: k.ColorF.length === 3 ? Qt.rgba(k.ColorF[0], k.ColorF[1], k.ColorF[2], 1) : "white"
     readonly property string effect: k.Effect || "static"            // static | breathing | cycle
-    readonly property string source: k.Source || "single"            // single | multi | theme (Caelestia)
+    readonly property string source: k.Source || "single"            // single | multi | theme (here Caelestia's)
     readonly property var colors: k.Colors                           // "#rrggbb", 1..6
     readonly property real speed: k.Speed                            // 0 slow .. 1 fast
     readonly property real period: k.Period                          // one breath / one colour (s)
     readonly property real minLevel: k.MinLevel                      // lowest breathing level (0..1)
     readonly property real maxLevel: k.MaxLevel
-    readonly property int themeCount: k.ThemeCount                   // number of Caelestia colours (3..6)
+    readonly property int themeCount: k.ThemeCount                   // how many of the theme's colours (3..6)
     readonly property var themeColors: k.ThemeColors                 // as the effect uses them
     readonly property int cycleIndex: k.CycleIndex                   // the colour the effect shows now
 
@@ -61,6 +61,14 @@ Singleton {
     function setRange(lo, hi) { Daemon.send("keyboard", "SetRangeF", [lo, hi]) }      // (one passing the other pushes it along)
     function grantPermission() { Daemon.send("keyboard", "GrantPermission") }
     function revokePermission() { Daemon.send("keyboard", "RevokePermission") }
+
+    // ---------- the theme's colours ----------
+    // solwindd knows no desktop: whoever has the theme's colours gives them (SetThemeColors), here Caelestia's. It keeps
+    // them for its next start and works out itself which of them an effect shows; the same ones again change nothing.
+    readonly property var palette: Daemon.connected && !Daemon.versionMismatch ? Scheme.palette : []
+    onPaletteChanged: if (palette.length > 0) Daemon.send("keyboard", "SetThemeColors", [palette])
+    // An effect shows them now: somebody has to tell the next ones (shell.qml)
+    readonly property bool followsTheme: source === "theme" && effect !== "static"
 
     // ---------- texts ----------
     readonly property string kindText: k.KindText

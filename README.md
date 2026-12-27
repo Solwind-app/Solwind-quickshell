@@ -20,7 +20,7 @@ Install [Solwind](https://github.com/Solwind-app/Solwind#install) first: this wi
 
 | Needed | For | Arch package |
 |---|---|---|
-| Solwind 1.2.0 or newer (D-Bus API 3) | everything | [Solwind](https://github.com/Solwind-app/Solwind) |
+| Solwind 1.3.0 or newer (D-Bus API 4) | everything | [Solwind](https://github.com/Solwind-app/Solwind) |
 | [Quickshell](https://quickshell.org) 0.3.x, [Caelestia shell](https://github.com/caelestia-dots/shell), Material Symbols | the window | `quickshell`, `caelestia-shell` (AUR), `ttf-material-symbols-variable` |
 | Optional | tray icon | `python-gobject` |
 
@@ -42,7 +42,7 @@ solwind-quickshell quit           # quit the window and Solwind's service (the f
 solwind-quickshell report         # the window's details; to share them use solwind report, which includes them
 ```
 
-Closing the window doesn't stop Solwind: it keeps controlling the fans. Everything else (profiles, max fan, the keyboard, plugins, reports) is Solwind's `solwind` command: `solwind help`. The window class is `solwind`.
+Closing the window doesn't stop Solwind: it keeps controlling the fans. A small part of the app stays in the background for the tray icon, or, with the tray icon off, while the keyboard light follows Caelestia's theme: it tells Solwind the new colors. Everything else (profiles, max fan, the keyboard, plugins, reports) is Solwind's `solwind` command: `solwind help`. The window class is `solwind`.
 
 ## Update and uninstall
 
@@ -64,6 +64,7 @@ With Solwind installed (or a built Solwind checkout whose `bin/solwind` is on `P
 The code is laid out like this:
 
 - `shell.qml`: the window, the tray and the `solwind-quickshell` commands (`qs ipc`).
+- `services/Scheme.qml`: Caelestia's colors, for the window and for the keyboard light (given to solwindd, which knows no desktop).
 - `services/`: Solwind's state for the pages, straight from its QML module (`import Solwind`), and the changes sent to it. No rule of Solwind is repeated here: if a page needs to know something solwindd doesn't say, solwindd has to say it. Turkish texts are in `services/translations.js`.
 - `modules/`, `components/`: the pages and their parts.
 - `scripts/tray.py`: the tray icon (Quickshell can show tray icons but can't publish one).

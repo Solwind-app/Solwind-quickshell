@@ -15,10 +15,10 @@ Singleton {
     readonly property string version: Solwind.daemon.Version
     readonly property string windowVersion: versionFile.text().trim()
     FileView { id: versionFile; path: Quickshell.shellPath("VERSION"); blockLoading: true }
-    // This window needs solwindd's D-Bus API 3 (Solwind 1.2.0; docs/DBUS.md "Versions" in Solwind's repository). An
+    // This window needs solwindd's D-Bus API 4 (Solwind 1.3.0; docs/DBUS.md "Versions" in Solwind's repository). An
     // older one still runs after Solwind was updated (then: solwind restart), or Solwind itself is older (its QML module
     // too, which has no send() then: update Solwind)
-    readonly property int needApi: 3
+    readonly property int needApi: 4
     readonly property bool oldModule: typeof Solwind.send !== "function"
     readonly property bool versionMismatch: connected && (oldModule || Solwind.daemon.ApiVersion < needApi)
     readonly property string versionText: oldModule ? I18n.t("Solwind is too old: update it") : I18n.t("Updated: restart Solwind")

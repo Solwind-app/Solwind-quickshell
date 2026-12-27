@@ -1,6 +1,7 @@
 # Solwind's tray icon: the window app (Quickshell) in the background, without a window, while solwind.service runs.
 # Solwind-quickshell's make install links it into solwind.service.wants (Solwind's service), so it starts with the
-# service; it ends by itself when the tray is turned off in the app (and with the service). Opening the window
+# service; it ends by itself when the tray is turned off in the app and the
+# keyboard light doesn't follow Caelestia's theme (and with the service). Opening the window
 # (solwind-quickshell, the menu entry) uses this instance.
 [Unit]
 Description=Solwind tray icon
