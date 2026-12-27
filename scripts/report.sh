@@ -1,7 +1,7 @@
 #!/bin/sh
 # The window's part of Solwind's diagnostic report (solwind report asks for it: solwind-quickshell report): what the
 # window needs, its tray icon's unit and the newest log. Printed, not written to a file. Read only; works without
-# Solwind, Quickshell or a desktop. solwind report takes your home folder's, user's and computer's name out of it.
+# Solwind, Quickshell or a desktop. Your user name can be in it (paths): solwind report takes that out, use it to share.
 # Usage: report.sh <app folder>
 app=$1
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -20,7 +20,7 @@ if have systemctl; then
 fi
 if have journalctl; then
     printf "\n--- The tray icon's log since this boot (last 40 lines)\n"
-    journalctl --user -b -u solwind-tray.service -n 40 --no-pager -o short-monotonic 2>&1
+    journalctl --user -b -u solwind-tray.service -n 40 --no-pager --no-hostname -o short-monotonic 2>&1
 fi
 
 # The newest log of the window app (an instance whose lock file names .../solwind-quickshell/shell.qml, or 1.1.0's
