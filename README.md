@@ -39,6 +39,7 @@ Nothing is built. It installs under `/usr/local` (`PREFIX=...` for somewhere els
 solwind-quickshell                # open the window
 solwind-quickshell toggle         # show or hide it (hide too)
 solwind-quickshell quit           # quit the window and Solwind's service (the fans go back to automatic)
+solwind-quickshell report         # the window's details for a bug report (solwind report includes them)
 ```
 
 Closing the window doesn't stop Solwind: it keeps controlling the fans. Everything else (profiles, max fan, the keyboard, plugins, reports) is Solwind's `solwind` command: `solwind help`. The window class is `solwind`.

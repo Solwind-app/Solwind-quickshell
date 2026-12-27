@@ -45,6 +45,7 @@ Kullanım: $me [komut]
   (komutsuz) | open  Pencereyi aç; Solwind çalışmıyorsa önce arka plan servisini (solwind start) başlatır
   hide | toggle      Pencereyi gizle / aç-kapat
   quit               Pencereyi ve Solwind'in arka plan servisini kapat (solwind quit gibi)
+  report             Pencerenin tanı bilgisini yaz (solwind report bunu rapora ekler)
   help               Bu yardım
   --version
 
@@ -57,6 +58,7 @@ Usage: $me [command]
   (no command) | open Open the window; if Solwind isn't running, its background service is started first (solwind start)
   hide | toggle      Hide / show-or-hide the window
   quit               Quit the window and Solwind's background service (as solwind quit)
+  report             Print the window's diagnostic details (solwind report puts them in its file)
   help               This help
   --version
 
@@ -73,6 +75,7 @@ fi
 case "${1:-}" in
     -h|--help|help) usage; exit 0 ;;
     -V|--version) printf '%s %s\n' "$me" "$(cat "$dir/VERSION" 2>/dev/null)"; exit 0 ;;
+    report) exec sh "$dir/scripts/report.sh" "$dir" ;;     # (also without Solwind)
     ""|open|-d|--detach|--background|hide|toggle|quit) ;;
     *) err "$me: unknown command: $1" "$me: bilinmeyen komut: $1"; usage >&2; exit 2 ;;
 esac
