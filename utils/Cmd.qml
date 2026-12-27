@@ -2,11 +2,13 @@ import Quickshell.Io
 import QtQuick
 
 // Runs a one-off command: go(["cmd", "arg"], (code, stdout, stderr) => { ... })
+// Asked while one runs, the next waits its turn (`timeout` counts from its own start).
 // The callback always runs exactly once, also when the command can't be started (code 127) or runs longer than
 // `timeout` ms (it is stopped, code 124; 0 = no limit).
 Process {
     id: p
     property var done: null
+    property var waiting: []                 // [[cmd, cb]] in order
     // `running` may not be true right after `running = true`; use this to know whether it is busy
     property bool busy: false
     property int timeout: 0
@@ -47,8 +49,13 @@ Process {
         guard.stop()
         killer.stop()
         if (cb) cb(c, out, err)
+        if (!busy && waiting.length) start(...waiting.shift())   // (busy: the callback started one itself)
     }
     function go(cmd, cb) {
+        if (busy) waiting.push([cmd, cb])
+        else start(cmd, cb)
+    }
+    function start(cmd, cb) {
         done = cb
         busy = true
         gotExit = false; gotOut = false; gotErr = false; timedOut = false; code = -1
