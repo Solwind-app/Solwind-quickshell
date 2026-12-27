@@ -301,7 +301,7 @@ def register_watcher():
                        "RegisterStatusNotifierItem", GLib.Variant("(s)", (bus_name,)), None,
                        Gio.DBusCallFlags.NONE, 2000, None)
     except GLib.Error as e:
-        sys.stderr.write("tepsi: StatusNotifierWatcher yok (%s)\n" % e.message)
+        sys.stderr.write("no StatusNotifierWatcher (%s)\n" % e.message)
 
 
 def on_watcher_appeared(*_):

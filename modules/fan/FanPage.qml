@@ -25,7 +25,7 @@ PageBase {
 
     HistoryCard { stepPx: page.wide ? 16 : 22 }
 
-    // No fan plugin installed: the temperatures only (PLUGIN-PLAN.md)
+    // No fan plugin installed: the temperatures only
     Group {
         visible: Nbfc.noPlugin
         InfoRow {
@@ -84,7 +84,7 @@ PageBase {
             visible: Nbfc.fans.length > 0 && Nbfc.canSetSpeeds
             ToggleRow {
                 icon: "mode_fan"
-                label: "Global"
+                label: I18n.t("Global")
                 sub: I18n.t("When on, the same settings are written to every fan")
                 controlled: true
                 checked: FanState.globalOn
@@ -115,7 +115,7 @@ PageBase {
         FanCard {
             visible: Nbfc.fans.length > 0 && FanState.globalOn
             isGlobal: true
-            name: "Global"
+            name: I18n.t("Global")
             subtitle: I18n.t("When on, the same settings are written to every fan")
         }
     }

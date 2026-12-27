@@ -46,6 +46,6 @@ Singleton {
                 else if (cmd === "quit") Nbfc.releaseAndQuit()
             }
         }
-        stderr: SplitParser { onRead: line => console.warn("[solwind] tepsi: " + line) }
+        stderr: SplitParser { onRead: line => console.warn("[solwind] tray: " + line) }
     }
 }
