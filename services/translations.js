@@ -268,6 +268,10 @@ var dict = {
         "Fits here": "Bu bilgisayara uyuyor",
         "Doesn't fit here": "Bu bilgisayara uymuyor",
         "Installed by hand": "Elle kurulmuş",
-        "From a local folder": "Yerel klasörden"
+        "From a local folder": "Yerel klasörden",
+        "A plugin fits this computer": "Bu bilgisayara uyan eklenti var",
+        "Nothing is downloaded until you click Install. Every plugin is on the Plugins page.": "Kur'a basmadan hiçbir şey indirilmez. Bütün eklentiler Eklentiler sayfasında.",
+        "Not now": "Şimdi değil",
+        "Follows the other fan: this driver has one mode for all fans, so this one runs at the highest speed set for them.": "Öteki fanı izliyor: bu sürücüde bütün fanlar için tek kip var, bu yüzden bu fan onlara verilen en yüksek hızda dönüyor."
     }
 }

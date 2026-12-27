@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import qs.services
 import qs.components
+import qs.modules.plugins
 
 // View only: solwindd keeps the fan settings and profiles and restores them; services/FanState.qml and Nbfc.qml pass
 // them on.
@@ -23,11 +24,13 @@ PageBase {
         Layout.fillHeight: true
     }
 
+    Suggestion { id: suggestion }
+
     HistoryCard { stepPx: page.wide ? 16 : 22 }
 
     // No fan plugin installed: the temperatures only
     Group {
-        visible: Nbfc.noPlugin
+        visible: Nbfc.noPlugin && !suggestion.forFans
         InfoRow {
             icon: "extension_off"
             label: I18n.t("No fan plugin is working")
