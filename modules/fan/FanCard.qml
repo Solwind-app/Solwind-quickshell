@@ -65,10 +65,21 @@ Card {
             onPicked: i => fan.change({ mode: i })
         }
 
+        // Auto, but the driver has one mode for every fan and another fan has a speed (Fans "linked")
+        StyledText {
+            id: linkedText
+            visible: !fan.isGlobal && fan.info?.state === "linked"
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: I18n.t("Follows the other fan: this driver has one mode for all fans, so this one runs at the highest speed set for them.")
+            color: Colours.primary
+            font: Tokens.font.label.small
+        }
+
         // Auto: the NBFC config's own curve (read-only) + copy it into your own curve
         readonly property var cfgCurve: Nbfc.configCurves[fan.fanIndex] ?? null
         StyledText {
-            visible: fan.mode === 0
+            visible: fan.mode === 0 && !linkedText.visible
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: parent.cfgCurve

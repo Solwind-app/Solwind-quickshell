@@ -1,0 +1,35 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A pull request is somebody else's text: all it gets is this public repository, to read. No secrets are set here.
+permissions:
+  contents: read
+
+jobs:
+  window:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 15
+    env:
+      LANG: C.UTF-8
+    steps:
+      - run: pacman -Syu --noconfirm --needed git python qt6-declarative
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # make and the installation test refuse root
+      - run: |
+          useradd -m ci
+          chown -R ci:ci .
+      # Syntax only: qmllint exits with 0 on warnings, such as an import it can't find (Quickshell isn't here)
+      - name: QML
+        run: su ci -c 'git ls-files -z "*.qml" "*.js" | xargs -0 -r /usr/lib/qt6/bin/qmllint'
+      - name: Shell
+        run: su ci -c 'for f in $(git ls-files "*.sh" bin); do echo "$f"; sh -n "$f" || exit 1; done'
+      - name: Python
+        run: su ci -c 'git ls-files -z "*.py" | xargs -0 -r python -c "import sys; [compile(open(f, \"rb\").read(), f, \"exec\") for f in sys.argv[1:]]"'
+      - name: Installation test
+        run: su ci -c 'tests/install-test.sh'

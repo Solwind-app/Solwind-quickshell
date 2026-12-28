@@ -50,6 +50,21 @@ Singleton {
             }
         })
     }
+    // The list without asking the server for a newer catalog, for the suggestion (nothing is downloaded unasked). A tool
+    // that doesn't know --offline refuses it: then there is no suggestion. The Plugins page's refresh() replaces this.
+    function peek() {
+        if (!tool || loaded) return
+        lister.go(["env", "SOLWIND_LANG=" + I18n.lang, root.tool, "list", "--json", "--offline"], (code, out) => {
+            if (code !== 0 || root.loaded) return
+            try {
+                const d = JSON.parse(out)
+                root.helper = d.helper || []
+                root.plugins = d.plugins || []
+            } catch (e) {
+                console.warn("[solwind] the plugin list here couldn't be read: " + e)
+            }
+        })
+    }
     function act(id, command) {
         if (busy) return
         busyId = id

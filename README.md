@@ -20,7 +20,7 @@ Install [Solwind](https://github.com/Solwind-app/Solwind#install) first: this wi
 
 | Needed | For | Arch package |
 |---|---|---|
-| Solwind 1.3.0 or newer (D-Bus API 4) | everything | [Solwind](https://github.com/Solwind-app/Solwind) |
+| Solwind 1.3.0 or newer (D-Bus API 4); 1.4.0 for the plugin suggestions | everything | [Solwind](https://github.com/Solwind-app/Solwind) |
 | [Quickshell](https://quickshell.org) 0.3.x, [Caelestia shell](https://github.com/caelestia-dots/shell), Material Symbols | the window | `quickshell`, `caelestia-shell` (AUR), `ttf-material-symbols-variable` |
 | Optional | tray icon | `python-gobject` |
 
