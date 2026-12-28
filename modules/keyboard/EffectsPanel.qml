@@ -14,7 +14,7 @@ ColumnLayout {
     spacing: Tokens.spacing.large
 
     Group {
-        title: I18n.t("Effects · single zone")
+        title: panel.page.zoned ? I18n.t("Effects · whole keyboard") : I18n.t("Effects · single zone")
         Repeater {
             model: panel.page.effects
             NavItem {

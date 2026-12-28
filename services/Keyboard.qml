@@ -44,6 +44,9 @@ Singleton {
     readonly property int themeCount: k.ThemeCount                   // how many of the theme's colours (3..6)
     readonly property var themeColors: k.ThemeColors                 // as the effect uses them
     readonly property int cycleIndex: k.CycleIndex                   // the colour the effect shows now
+    // A light with several zones (API 6; Solwind's QML module before it has no such properties). No names: one colour
+    readonly property var zoneNames: k.ZoneNames ?? []               // left | wasd | center | middle | right | "" (unknown)
+    readonly property var zoneColors: k.ZoneColors ?? []             // "#RRGGBB" per name; empty: every zone has `color`
 
     // ---------- changes ----------
     function refresh() { Daemon.send("keyboard", "Refresh") }
@@ -53,6 +56,7 @@ Singleton {
         if (typeof c === "string") Daemon.send("keyboard", "SetColor", [c])
         else Daemon.send("keyboard", "SetColorF", [c.r, c.g, c.b])
     }
+    function setZoneColors(list) { Daemon.send("keyboard", "SetZoneColors", [list]) }   // all of them at once
     function setEffect(e) { Daemon.send("keyboard", "SetEffect", [e]) }
     function setSource(s) { Daemon.send("keyboard", "SetSource", [s]) }
     function setThemeCount(n) { Daemon.send("keyboard", "SetThemeCount", [n]) }

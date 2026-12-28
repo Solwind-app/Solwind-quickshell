@@ -247,7 +247,7 @@ var dict = {
         "Not used": "Kullanılmıyor",
         "%1 plugins for other hardware": "%1 eklenti başka donanımlar için",
         "Built for another Solwind": "Başka bir Solwind için derlenmiş",
-        "Fan control is not possible. Restart it from Solwind or with `sudo nbfc start`.": "Fan kontrolü yapılamıyor. Solwind'den ya da `sudo nbfc start` ile yeniden başlatabilirsin.",
+        "Fan control is not possible. Restart it from Solwind or with `sudo systemctl start nbfc_service`.": "Fan kontrolü yapılamıyor. Solwind'den ya da `sudo systemctl start nbfc_service` ile yeniden başlatabilirsin.",
         "Fans": "Fanlar",
         "Fits this computer": "Bu bilgisayara uyanlar",
         "In use": "Kullanılıyor",
@@ -272,6 +272,15 @@ var dict = {
         "A plugin fits this computer": "Bu bilgisayara uyan eklenti var",
         "Nothing is downloaded until you click Install. Every plugin is on the Plugins page.": "Kur'a basmadan hiçbir şey indirilmez. Bütün eklentiler Eklentiler sayfasında.",
         "Not now": "Şimdi değil",
-        "Follows the other fan: this driver has one mode for all fans, so this one runs at the highest speed set for them.": "Öteki fanı izliyor: bu sürücüde bütün fanlar için tek kip var, bu yüzden bu fan onlara verilen en yüksek hızda dönüyor."
+        "Follows the other fan: this driver has one mode for all fans, so this one runs at the highest speed set for them.": "Öteki fanı izliyor: bu sürücüde bütün fanlar için tek kip var, bu yüzden bu fan onlara verilen en yüksek hızda dönüyor.",
+        "All": "Tümü",
+        "Left": "Sol",
+        "Center": "Orta",
+        "Middle": "Orta",
+        "Right": "Sağ",
+        "Zone %1": "%1. bölge",
+        "Effects · whole keyboard": "Efektler · bütün klavye",
+        "The zones' own colors are back with the static effect.": "Bölgelerin kendi renkleri sabit efektte geri gelir.",
+        "Choosing a color now makes all zones one color.": "Şimdi bir renk seçmek bütün bölgeleri tek renge boyar."
     }
 }

@@ -56,7 +56,7 @@ PageBase {
             accent: Colours.error
             label: I18n.t("The NBFC service is not running")
             sub: Nbfc.noConfig ? I18n.t("No NBFC config is selected yet, so NBFC can't start. Pick one below in \"NBFC config\" (the recommend button finds configs that may fit this laptop).")
-                               : I18n.t("Fan control is not possible. Restart it from Solwind or with `sudo nbfc start`.")
+                               : I18n.t("Fan control is not possible. Restart it from Solwind or with `sudo systemctl start nbfc_service`.")
             trailing: Nbfc.noConfig ? "" : "play_arrow"
             enabled: !Nbfc.noConfig
             onClicked: Nbfc.startService()

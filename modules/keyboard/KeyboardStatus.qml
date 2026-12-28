@@ -29,6 +29,9 @@ Card {
             Layout.fillWidth: true
             spacing: 2
             StyledText {
+                // (a long name of a light breaks rather than widening the card: it has no spaces to wrap at)
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
                 text: !Keyboard.ready ? I18n.t("Reading…") : Keyboard.available ? Keyboard.name
                     : Keyboard.notes.indexOf("no-plugin") >= 0 ? I18n.t("No plugin for this keyboard light") : I18n.t("No keyboard light found")
                 color: Colours.fg

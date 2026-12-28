@@ -41,9 +41,20 @@ PageBase {
     readonly property bool editingList: animated && Keyboard.source === "multi"
     readonly property bool themeLocked: animated && Keyboard.source === "theme"
     readonly property int editAt: Math.min(editIndex, Keyboard.colors.length - 1)
-    readonly property color wheelColor: editingList ? Keyboard.colors[editAt] : Keyboard.color
+    // A light with several zones: the wheel colours all of them or one. An effect colours the keyboard as a whole
+    readonly property bool zoned: Keyboard.rgb && Keyboard.zoneNames.length > 0
+    readonly property var zoneColors: Keyboard.zoneNames.map((n, i) => Keyboard.zoneColors[i] ?? Keyboard.hex(Keyboard.color))
+    property int zoneIndex: -1       // -1: all of them
+    readonly property int zoneAt: zoned && !animated && zoneIndex < zoneColors.length ? zoneIndex : -1
+    readonly property color wheelColor: editingList ? Keyboard.colors[editAt] : zoneAt >= 0 ? zoneColors[zoneAt] : Keyboard.color
     function pick(c) {
-        if (!editingList) { Keyboard.setColor(c); return }
+        if (!editingList) {
+            if (zoneAt < 0) { Keyboard.setColor(c); return }
+            const z = zoneColors.slice()
+            z[zoneAt] = Keyboard.hex(Qt.lighter(c, 1))
+            Keyboard.setZoneColors(z)
+            return
+        }
         const a = Keyboard.colors.slice()
         a[editAt] = Keyboard.hex(Qt.lighter(c, 1))
         Keyboard.setColors(a)
@@ -265,6 +276,24 @@ PageBase {
                     spacing: 12
                     enabled: !page.themeLocked
                     opacity: enabled ? 1 : 0.4
+
+                    ZonePicker {
+                        visible: page.zoned && !page.animated
+                        Layout.fillWidth: true
+                        names: Keyboard.zoneNames
+                        colors: page.zoneColors
+                        current: page.zoneAt
+                        onPicked: zone => page.zoneIndex = zone
+                    }
+                    StyledText {
+                        visible: page.zoned && page.animated && Keyboard.zoneColors.length > 0
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: I18n.t("The zones' own colors are back with the static effect.")
+                              + (page.editingList || page.themeLocked ? "" : " " + I18n.t("Choosing a color now makes all zones one color."))
+                        color: Colours.fgDim
+                        font: Tokens.font.label.small
+                    }
 
                     ColorWheel {
                         Layout.alignment: Qt.AlignHCenter
