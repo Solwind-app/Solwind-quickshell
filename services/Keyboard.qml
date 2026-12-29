@@ -44,6 +44,9 @@ Singleton {
     readonly property int themeCount: k.ThemeCount                   // how many of the theme's colours (3..6)
     readonly property var themeColors: k.ThemeColors                 // as the effect uses them
     readonly property int cycleIndex: k.CycleIndex                   // the colour the effect shows now
+    // false: `color` is only the default, the light's own can't be read back and none was chosen (API 7). An older
+    // solwindd has no such property, and the module then says false: not asked there
+    readonly property bool colorKnown: Solwind.daemon.ApiVersion >= 7 ? k.ColorKnown ?? true : true
     // A light with several zones (API 6; Solwind's QML module before it has no such properties). No names: one colour
     readonly property var zoneNames: k.ZoneNames ?? []               // left | wasd | center | middle | right | "" (unknown)
     readonly property var zoneColors: k.ZoneColors ?? []             // "#RRGGBB" per name; empty: every zone has `color`

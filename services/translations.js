@@ -281,6 +281,7 @@ var dict = {
         "Zone %1": "%1. bölge",
         "Effects · whole keyboard": "Efektler · bütün klavye",
         "The zones' own colors are back with the static effect.": "Bölgelerin kendi renkleri sabit efektte geri gelir.",
-        "Choosing a color now makes all zones one color.": "Şimdi bir renk seçmek bütün bölgeleri tek renge boyar."
+        "Choosing a color now makes all zones one color.": "Şimdi bir renk seçmek bütün bölgeleri tek renge boyar.",
+        "The light's color can't be read: pick one to set it": "Işığın rengi okunamıyor: ayarlamak için bir renk seç"
     }
 }

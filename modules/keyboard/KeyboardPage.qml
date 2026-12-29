@@ -295,6 +295,16 @@ PageBase {
                         font: Tokens.font.label.small
                     }
 
+                    StyledText {
+                        visible: !Keyboard.colorKnown && !page.editingList && !page.themeLocked && page.zoneAt < 0
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: I18n.t("The light's color can't be read: pick one to set it")
+                        color: Colours.fgDim
+                        font: Tokens.font.label.small
+                    }
+
                     ColorWheel {
                         Layout.alignment: Qt.AlignHCenter
                         hue: page.wheelColor.hsvHue < 0 ? 0 : page.wheelColor.hsvHue
